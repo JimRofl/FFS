@@ -1,0 +1,121 @@
+'use strict';
+const PRESET={age:44,sex:'male',height:185,weight:109,chest:117,hips:112,abdomen:108,waist:103,neck:42,wrist:20,activity:'1.375',goal:'lose',bodyfat:''};
+// min, max, placeholder, step
+const fields={
+  age:[13,100,'e_g_39',1],
+  height:[100,250,'e_g_170',1],
+  weight:[25,350,'e_g_75',0.1],
+  chest:[45,250,'e_g_94',0.1],
+  hips:[45,250,'e_g_98',0.1],
+  abdomen:[35,250,'e_g_86',0.1],
+  waist:[35,220,'e_g_82',0.1],
+  neck:[20,80,'e_g_35',0.1],
+  wrist:[10,35,'e_g_16',0.1],
+  bodyfat:[2,70,'hint_bodyfat',0.1]
+};
+const choices={
+ sex:{male:'male_2',female:'female_2'},
+ activity:{'1.2':'sedentary_1_20','1.375':'light_1_375','1.55':'moderate_1_55','1.725':'high_1_725','1.9':'very_high_1_90'},
+ goal:{maintain:'maintain_weight',lose:'lose_weight',gain:'gain_weight'}
+};
+function valid(d){
+ return d && Object.entries(choices).every(([key,options])=>Object.hasOwn(options,d[key]))
+ && Object.entries(fields).every(([k,[min,max,,step]])=>{
+   if(k==='bodyfat' && (d[k]===''||d[k]==null))return true;
+   const x=Number(d[k]);
+   return x>=min && x<=max && Math.abs(x/step-Math.round(x/step))<1e-7;
+ });
+}
+function navyBF(sex,h,neck,hips,abdomen,waist){
+  // US Navy circumference formula; convert all measurements from cm to inches.
+  const inch=x=>x/2.54, log10=Math.log10;
+  const height=inch(h), abdomenIn=inch(abdomen), hipsIn=inch(hips), n=inch(neck);
+  if(sex==='male'){
+    if(!abdomen||!neck||abdomen<=neck)return null;
+    return 86.010*log10(abdomenIn-n)-70.041*log10(height)+36.76;
+  }
+  if(!waist||!neck||!hips||waist+hips<=neck)return null;
+  return 163.205*log10(inch(waist)+hipsIn-n)-97.684*log10(height)-78.387;
+}
+function calculate(d){
+ if(!valid(d))return null;
+ const {sex,goal}=d;
+ const {age,height:h,weight:w,waist,hips,wrist,chest,abdomen,neck,bodyfat}=Object.fromEntries(Object.keys(fields).map(k=>[k,Number(d[k])]));
+ const factor=Number(d.activity),inputBF=bodyfat||null;
+ let bfCirc=age>=20?navyBF(sex,h,neck,hips,abdomen,waist):null;
+ if(!Number.isFinite(bfCirc)||bfCirc<2||bfCirc>70)bfCirc=null;
+ const bf=inputBF??bfCirc,fat=bf===null?null:w*bf/100,lean=fat===null?null:w-fat;
+ const bmr=age>=18 && lean!==null?370+21.6*lean:null;
+ const tdee=bmr===null?null:bmr*factor;
+ const multiplier={lose:.85,maintain:1,gain:1.08}[goal];
+ const calories=tdee===null?null:Math.round(tdee*multiplier/10)*10;
+let protein=null,fatG=null,carbG=null,proteinKcal=null,fatKcal=null,carbKcal=null,fiber=null,proteinPerLean=null,fatPerLean=null,fatAdjusted=false;
+if(calories!==null&&lean!==null&&lean>0){
+  proteinPerLean=(goal==='maintain'?1.6:1.8);
+  fatPerLean=goal==='lose'?0.8:goal==='gain'?1.0:0.9;
+  protein=Math.round(lean*proteinPerLean);
+  const leanFat=Math.round(lean*fatPerLean);
+  // Protect against unusually low or high fat shares when activity/energy changes.
+  const fatMin=Math.ceil(calories*0.20/9);
+  const fatMax=Math.floor(calories*0.35/9);
+  fatG=Math.min(fatMax,Math.max(fatMin,leanFat));
+  fatAdjusted=fatG!==leanFat;
+  proteinKcal=protein*4;
+  fatKcal=fatG*9;
+  carbG=Math.max(0,Math.round((calories-proteinKcal-fatKcal)/4));
+  carbKcal=carbG*4;
+  fiber=age>=18?Math.max(25,Math.round(calories/1000*14)):null;
+}
+ const r={age,sex,h,w,waist,hips,wrist,chest,abdomen,neck,goal,factor,bfCirc,inputBF,bf,fat,lean,bmr,tdee,calories,multiplier,protein,fatG,carbG,proteinKcal,fatKcal,carbKcal,fiber,proteinPerLean,fatPerLean,fatAdjusted,water:Math.round(w*30/100)/10};
+ r.summary=weightSummary(r);
+ return r;
+}
+function fatScale(r) {
+  const ageIndex = r.age < 20 || r.age >= 80 ? -1 : r.age < 40 ? 0 : r.age < 60 ? 1 : 2;
+  const bounds = r.sex === 'female' ?
+    [[0,10,14,21,25,33,39,Infinity],[0,10,14,21,25,34,40,Infinity],[0,10,14,21,25,36,42,Infinity]]:
+    [[0,2,6,14,18,20,25,Infinity],[0,2,6,14,18,22,28,Infinity],[0,2,6,14,18,25,30,Infinity]];
+  return {ageIndex, edges: bounds[ageIndex]};
+}
+
+// Use the midpoint of the displayed integer range and the same fractional cutoffs as the table.
+function weightSummary(r) {
+  const {edges} = fatScale(r);
+  if (!edges || !Number.isFinite(r.lean) || !Number.isFinite(r.bf)) return null;
+  const low = edges[4], upper = edges[5], high = upper - 1;
+  const midpoint = (low + high) / 2;
+  const target = r.lean / (1 - midpoint / 100);
+  const status = r.bf < low ? 'below' : r.bf >= upper ? 'above' : 'healthy';
+  return {low, high, midpoint, target, status, delta: Math.abs(r.w - target)};
+}
+function assessment(r,t){
+ const whtr=r.waist/r.h;
+  const ranges=[t("below_0_35"),t("range_0_35_0_41"),t("range_0_42_0_46"),t("range_0_47_0_49"),t("range_0_50_0_53"),t("range_0_54_0_57"),t("range_0_58_0_62"),t("0_63_and_above")];
+  const female=[t("marked_thinness"),t("slim_figure"),t("healthy_range"),t("healthy_range"),t("overweight"),t("significant_excess_weight"),t("abdominal_obesity"),t("critical_obesity")];
+  const male=[t("marked_thinness"),t("slim_figure"),t("healthy_range"),t("healthy_range"),t("healthy_range_boundary"),t("overweight"),t("significant_excess_weight"),t("abdominal_obesity")];
+  const teen=[t("marked_thinness"),t("possible_underweight"),t("healthy_range_ideal"),t("overweight_caution"),t("childhood_obesity"),t("severe_obesity"),t("critical_obesity"),t("critical_obesity")];
+  const isTeen=Number(r.age)<18;
+  const labels=isTeen?teen:r.sex==='female'?female:male;
+
+  const ix=whtr<.35?0:whtr<.42?1:whtr<.47?2:whtr<.50?3:whtr<.54?4:whtr<.58?5:whtr<.63?6:7;
+  const rows=[];
+  if(!isTeen){
+    const adultRows=[
+      {range:t("below_0_35"),label:labels[0],min:-Infinity,max:.35},
+      {range:t("range_0_35_0_41"),label:labels[1],min:.35,max:.42},
+      ...(r.sex==='female' ? [
+        {range:t("range_0_42_0_49"),label:t("healthy_range"),min:.42,max:.50},
+        {range:t("range_0_50_0_53"),label:t("overweight"),min:.50,max:.54}
+      ] : [
+        {range:t("range_0_42_0_53"),label:t("healthy_range"),min:.42,max:.54}
+      ]),
+      {range:t("range_0_54_0_57"),label:labels[5],min:.54,max:.58},
+      {range:t("range_0_58_0_62"),label:labels[6],min:.58,max:.63},
+      {range:t("0_63_and_above"),label:labels[7],min:.63,max:Infinity}
+    ];
+    for(const row of adultRows) rows.push({range:row.range,label:row.label,selected:whtr>=row.min&&whtr<row.max});
+  }else{
+    for(let i=0;i<ranges.length;i++)rows.push({range:ranges[i],label:labels[i],selected:i===ix});
+  }
+ return rows;
+}
