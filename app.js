@@ -158,7 +158,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.09</div></section>';
+     '<div class="version">FitFatTest · FFS 1.10</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -278,11 +278,9 @@ function render(){
  }
  const tag=!s.settings&&s.tab===0?'form':'main';
  a.innerHTML=head+'<'+tag+' class="main'+(s.settings?' settings':'')+'">'+main+'</'+tag+'>'+dock;
- validateHeight();
  const form=a.querySelector('form');
  if(form){
    form.classList.toggle('attempted',s.attempted);
-   validateAge(form.querySelector('#age'));
    for(const field of form.querySelectorAll('input,select')){
      const message=document.createElement('div');
      message.className='fieldError';
@@ -300,7 +298,7 @@ function fieldError(field){
    inches:'height_inches',activity:'activity_10',goal:'target'};
  const name=phrase(names[id]||id);
  if(field.tagName==='SELECT')return phrase('missing_option').replace('{name}',name);
- if(id==='inches'&&validity.customError)return phrase('height_limit');
+ if((id==='inches'||id==='feet')&&validity.customError)return phrase('height_limit');
  const units={weight:phrase(s.units?'lb':'kg_1'),age:phrase('age_unit'),feet:'′',inches:'″',bodyfat:'%'};
  const unit=units[id]||(s.units?'″':phrase('cm').trim());
  const number=value=>s.lang?value:value.replace('.',',');
@@ -318,16 +316,70 @@ function showFieldError(field,force=false){
  const text=show?fieldError(field):'';
  if(message.textContent!==text)message.textContent=text;
 }
-function validateAge(input){
- input.setCustomValidity(input.validity.rangeUnderflow?phrase('age_minimum'):'');
-}
-function validateHeight(){
- const inches=a.querySelector('#inches');
- if(!inches)return;
- inches.setCustomValidity('');
- if(inches.validity.valid&&a.querySelector('#feet').validity.valid&&(draft.height<100||draft.height>250)){
-   inches.setCustomValidity(phrase('height_limit'));
+// The value attribute (defaultValue) holds the last confirmed display value.
+// Only finishEdit writes numeric measurements to the calculation draft.
+function resizeNumber(field){
+ if(field.id==='weight'||field.closest('.measure')){
+   field.previousElementSibling.textContent=field.value||field.placeholder;
  }
+}
+function heightValue(form){
+ const {feet,inches}=form.elements;
+ if(feet.value===''||inches.value==='')return '';
+ return canonicalValue('height',Number(feet.value)*12+Number(inches.value),true);
+}
+function validateNumber(field){
+ field.setCustomValidity('');
+ if(!field.validity.valid)return;
+ if(field.id==='feet'||field.id==='inches'){
+   const height=heightValue(field.form);
+   const [min,max]=fields.height;
+   if(height!==''&&(height<min||height>max))field.setCustomValidity(phrase('height_limit'));
+ }
+}
+function positionHint(){
+ const tip=a.querySelector('.rangeHint:not(:empty)');
+ if(!tip)return;
+ const field=document.getElementById(tip.id.slice(6));
+ const rect=field.getBoundingClientRect(),form=field.form.getBoundingClientRect();
+ if(field.closest('[inert]')){hideHint();return}
+ const bottom=a.querySelector('.dock').getBoundingClientRect().top;
+ const above=rect.bottom+tip.offsetHeight+12>bottom&&rect.top>tip.offsetHeight+12;
+ const center=rect.left+rect.width/2-form.left;
+ const left=Math.max(8,Math.min(center-tip.offsetWidth/2,form.width-tip.offsetWidth-8));
+ tip.style.left=left+'px';
+ tip.style.top=(above?rect.top-tip.offsetHeight-9:rect.bottom+9)-form.top+'px';
+ tip.style.setProperty('--arrow',Math.max(12,Math.min(tip.offsetWidth-12,center-left))+'px');
+ tip.classList.toggle('above',above);
+}
+function hideHint(){
+ const tip=a.querySelector('.rangeHint');
+ if(tip){tip.textContent='';tip.classList.remove('rangeHint','above')}
+}
+function showHint(field){
+ hideHint();
+ const message=document.getElementById('error-'+field.id);
+ field.form.append(message);
+ message.classList.add('rangeHint');
+ field.classList.add('touched');
+ field.setAttribute('aria-invalid','true');
+ message.textContent=field.validationMessage;
+ positionHint();
+}
+window.addEventListener('resize',positionHint);
+a.addEventListener('transitionend',e=>{
+ if(e.target.matches('.reveal'))positionHint();
+});
+function rejectEdit(field){
+ const value=s.lang?field.value:field.value.replace('.',',');
+ const text=(value?phrase('rejected_number').replace('{value}',value)+' ':'')+fieldError(field);
+ field.value=field.defaultValue;
+ resizeNumber(field);
+ delete field.dataset.editing;
+ // Block the same click from calculating with the restored value.
+ field.dataset.rejected='true';
+ field.setCustomValidity(text);
+ showHint(field);
 }
 function syncCards(){
  for(const b of a.querySelectorAll('[data-card]')){
@@ -338,57 +390,78 @@ function syncCards(){
   panel.setAttribute('aria-hidden',String(!expanded));
   panel.inert=!expanded;
  }
+ positionHint();
 }
-// Only edits update the canonical measurement. Re-rendering never converts rounded text back.
-function readField(el){
- const id=el.id;
+function finishEdit(field){
+ if(!field.hasAttribute('data-editing'))return;
+ validateNumber(field);
+ if(!field.validity.valid){rejectEdit(field);return}
+ delete field.dataset.editing;
+ if(field.value===field.defaultValue)return;
+ field.defaultValue=field.value;
+ const id=field.id;
  if(id==='feet'||id==='inches'){
-   const feet=a.querySelector('#feet'),inches=a.querySelector('#inches');
-   draft.heightDraft=[feet.value,inches.value].map(v=>v===''?'':Number(v));
-   const complete=feet.value!==''&&inches.value!=='';
-   draft.height=complete?canonicalValue('height',Number(feet.value)*12+Number(inches.value),true):'';
-   validateHeight();
-   if(complete&&feet.validity.valid&&inches.validity.valid)delete draft.heightDraft;
+   const {feet,inches}=field.form.elements;
+   draft.height=heightValue(field.form);
+   if(draft.height==='')draft.heightDraft=[feet.value,inches.value];
+   else delete draft.heightDraft;
  }else{
-   if(id==='age')validateAge(el);
-   if(id==='weight'||el.closest('.measure')){
-     // Size the transparent input to its digits even on browsers without field-sizing.
-     el.previousElementSibling.textContent=el.value||el.placeholder;
-   }
    if(id==='height')delete draft.heightDraft;
-   draft[id]=choices[id]?el.value:canonicalValue(id,el.value,s.units);
-   if(id==='activity')a.querySelector('.activityHint').textContent=activityHint();
+   draft[id]=canonicalValue(id,field.value,s.units);
  }
  result=null;
 }
 a.addEventListener('input',e=>{
- if(!e.target.matches('input,select'))return;
- readField(e.target);
- showFieldError(e.target);
- if(e.target.id==='feet')showFieldError(a.querySelector('#inches'));
+ const field=e.target;
+ if(!field.matches('input,select'))return;
+ hideHint();
+ if(field.matches('select')){
+   draft[field.id]=field.value;
+   if(field.id==='activity')a.querySelector('.activityHint').textContent=activityHint();
+   result=null;
+   showFieldError(field);
+   return;
+ }
+ delete field.dataset.rejected;
+ field.dataset.editing='true';
+ field.setCustomValidity('');
+ field.classList.remove('touched');
+ field.setAttribute('aria-invalid','false');
+ document.getElementById('error-'+field.id).textContent='';
+ resizeNumber(field);
+});
+a.addEventListener('focusout',e=>{
+ if(e.target.matches('form input'))finishEdit(e.target);
+});
+a.addEventListener('focusin',e=>{
+ if(e.target.matches('form input[data-rejected]'))showHint(e.target);
 });
 let reportingField=null;
 a.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.isComposing||!e.target.matches('form input'))return;
  e.preventDefault();
- const input=e.target;
- // The combined height constraint is attached to inches even when feet changed.
- const inches=input.form.elements.namedItem('inches');
- const field=input.id==='feet'&&input.validity.valid&&inches.validity.customError?inches:input;
+ const field=e.target;
+ validateNumber(field);
  if(field.validity.valid){
-   input.blur();
+   delete field.dataset.rejected;
+   hideHint();
+   showFieldError(field);
+   finishEdit(field);
+   field.blur();
    return;
  }
- // reportValidity fires the same invalid event as a full form submission.
  reportingField=field;
  try{field.reportValidity()}finally{reportingField=null}
 });
 a.addEventListener('invalid',e=>{
- // Keep the warning in the card instead of relying on a transient browser popup.
  e.preventDefault();
  const field=e.target;
- showFieldError(field,true);
- if(field===reportingField){field.focus();return}
+ if(field===reportingField){
+   rejectEdit(field);
+   field.focus();
+   field.select();
+   return;
+ }
  s.attempted=true;
  field.form.classList.add('attempted');
  const panel=field.closest('.reveal');
@@ -396,6 +469,9 @@ a.addEventListener('invalid',e=>{
    const id=document.getElementById(panel.getAttribute('aria-labelledby')).dataset.card;
    s.open.push(id);syncCards();
  }
+ if(field.dataset.editing)rejectEdit(field);
+ else if(field.dataset.rejected)showHint(field);
+ else showFieldError(field,true);
  if(field===field.form.querySelector('input:invalid,select:invalid'))field.focus();
 },true);
 function go(tab){
@@ -403,6 +479,12 @@ function go(tab){
 }
 a.addEventListener('submit',event=>{
  event.preventDefault();
+ // Keyboard and assistive submission can occur without a preceding blur.
+ const field=event.target.querySelector('input[data-editing]');
+ if(field){
+   finishEdit(field);
+   if(!field.validity.valid)return;
+ }
  // Do not reconstruct measurements from the rounded display values.
  result=calculate(draft);
  if(!result)return;

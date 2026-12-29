@@ -28,12 +28,15 @@ async function check(browser, width, height, hasTouch) {
   });
   async function enter(id, value, valid, key='Enter') {
     const input = page.locator('#'+id);
+    const previous = await input.inputValue();
     await input.fill(value);
+    const premature = await page.locator('#error-'+id).isVisible();
     await page.evaluate(() => { window.invalidFields = []; });
     await input.press(key);
     const label = id+'='+value+' '+key;
     assert.equal(await tab(), '0', label);
-    assert.equal(await input.inputValue(), value, label);
+    assert.equal(await input.inputValue(), valid ? value : previous, label);
+    assert.equal(premature,false,'Wait for confirmation: '+id);
     assert.equal(await input.evaluate(el => el.validity.valid), valid, label);
     assert.deepEqual(await page.evaluate(() => window.invalidFields), valid ? [] : [id], label);
     assert.equal(await input.evaluate(el => document.activeElement === el), !valid, label);
@@ -43,13 +46,19 @@ async function check(browser, width, height, hasTouch) {
     else {
       const [min,max] = await input.evaluate(el => [el.min,el.max]);
       await warning(id, new RegExp('от '+min.replace('.',',')+' до '+max.replace('.',',')));
+      const box=await page.locator('#error-'+id).boundingBox();
+      assert.ok(box.x>=0 && box.x+box.width<=width && box.width<=300, label);
     }
   }
 
   // A single edit must not flag the rest of a partially filled form.
-  await page.fill('#weight','24');
-  await warning('weight', /Текущий вес.*от 25 до 350 кг/);
   await enter('weight','24',false);
+  await warning('weight', /Текущий вес.*от 25 до 350 кг/);
+  assert.equal(await page.inputValue('#weight'),'');
+  await enter('weight','25',true);
+  await enter('weight','999',false);
+  await warning('weight', /Значение 999 отклонено.*от 25 до 350 кг/);
+  assert.equal(await page.inputValue('#weight'),'25');
   await enter('weight','25',true);
   await enter('age','19',false);
   await warning('age', /Возраст.*от 20 до 100 лет/);
@@ -60,6 +69,7 @@ async function check(browser, width, height, hasTouch) {
   await enter('age','100',true);
   await page.locator('#waist').fill('221');
   await page.locator('#waist').press('Tab');
+  assert.equal(await page.inputValue('#waist'),'');
   assert.ok(await marked(page.locator('#waist')));
   await warning('waist', /Талия.*от 35 до 220 см/);
   await calculate.click();
@@ -68,6 +78,21 @@ async function check(browser, width, height, hasTouch) {
   await warning('height', /Рост.*от 100 до 250 см/);
 
   await click('preset');
+  await enter('weight','351',false);
+  await page.keyboard.type('111');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.inputValue('#weight'),'111');
+  assert.equal(await tab(),'0');
+  await enter('weight','109',true);
+  await page.locator('#weight').fill('');
+  await page.locator('#weight').pressSequentially('1099');
+  await calculate.click();
+  assert.equal(await tab(),'0');
+  assert.equal(await page.inputValue('#weight'),'109');
+  await warning('weight', /от 25 до 350 кг/);
+  await click('settings'); await click('settings');
+  assert.equal(await page.inputValue('#weight'),'109');
+  await click('preset'); await click('preset');
   await page.locator('[data-card="0-1"]').click();
   for (const id of ['weight','age','height','chest','waist','hips','neck','abdomen','wrist','bodyfat']) {
     const [min,max] = await page.locator('#'+id).evaluate(e => [Number(e.min),Number(e.max)]);
@@ -94,9 +119,11 @@ async function check(browser, width, height, hasTouch) {
   // Valid parts can still make an invalid combined height.
   await page.fill('#feet','3');
   await page.press('#feet','Enter');
-  assert.equal(await page.evaluate(() => document.activeElement.id),'inches');
-  assert.ok(await marked(page.locator('#inches')));
-  await warning('inches', /3′ 3,4″.*8′ 2,4″/);
+  assert.equal(await page.evaluate(() => document.activeElement.id),'feet');
+  assert.equal(await page.inputValue('#feet'),'5');
+  assert.ok(await marked(page.locator('#feet')));
+  await warning('feet', /3′ 3,4″.*8′ 2,4″/);
+  await enter('feet','5',true);
   assert.equal(await attempted(),0);
   await enter('inches','3.4',true);
   await click(0);
@@ -104,6 +131,7 @@ async function check(browser, width, height, hasTouch) {
   if (await extra.getAttribute('aria-expanded') === 'false') await extra.click();
   await page.fill('#bodyfat','71');
   await extra.click();
+  assert.equal(await page.inputValue('#bodyfat'),'22');
   await calculate.click();
   assert.equal(await tab(),'0');
   assert.equal(await extra.getAttribute('aria-expanded'),'true');
@@ -116,6 +144,7 @@ async function check(browser, width, height, hasTouch) {
   await click('settings'); await click('lang1'); await click('settings');
   await page.fill('#weight','20');
   await page.locator('.entryTitle').click();
+  assert.notEqual(await page.inputValue('#weight'),'20');
   await warning('weight', /Current weight.*55\.1.*771\.6 lb/);
   await page.fill('#weight','160');
   assert.equal(await page.locator('#error-weight').isVisible(),false);

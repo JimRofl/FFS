@@ -864,6 +864,10 @@ window.PHRASES = {
     "ru": "Укажите возраст от 20 лет.",
     "en": "Enter an age of 20 or older."
   },
+  "rejected_number": {
+    "ru": "Значение {value} отклонено.",
+    "en": "Value {value} was rejected."
+  },
   "field_range": {
     "ru": "{name} — от {min} до {max} {unit}.",
     "en": "{name} must be between {min} and {max} {unit}."

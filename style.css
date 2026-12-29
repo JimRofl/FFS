@@ -270,12 +270,13 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .main>.surface .short{flex:1 0 auto}
 #ft-contour .ft-app .main>.surface:has(.reveal.on) .short{flex-grow:0}
 #ft-contour .ft-app .main>.surface .reveal{flex-shrink:0}
-#ft-contour .ft-app form.attempted :invalid,
+#ft-contour .ft-app form{position:relative}
+#ft-contour .ft-app form.attempted :invalid:not([data-editing]),
 #ft-contour .ft-app form input.touched:invalid{
  background-color:light-dark(#fff0ef,#45292a);border-color:light-dark(#de8b84,#e49b95);
  box-shadow:inset 0 0 0 1px #c74b4422;
 }
-#ft-contour .ft-app form.attempted .entry :required:invalid,
+#ft-contour .ft-app form.attempted .entry :required:invalid:not([data-editing]),
 #ft-contour .ft-app form .entry input.touched:invalid{
  background-color:#ffe9e5;box-shadow:0 0 0 1px #d48a82
 }
@@ -288,6 +289,17 @@ button,select{cursor:pointer}
  background:light-dark(#fff0ed,#492623)
 }
 #ft-contour .ft-app .entry .fieldError:not(:empty){margin:0 16px 10px}
+#ft-contour .ft-app .fieldError.rangeHint:not(:empty){
+ position:absolute;z-index:3;pointer-events:none;margin:0;
+ width:max-content;max-width:min(280px,calc(100% - 16px));overflow-wrap:anywhere;
+ box-shadow:0 3px 14px #3b171522,0 0 0 1px light-dark(#efa49d,#b05e58)
+}
+#ft-contour .ft-app .rangeHint::before{
+ content:'';position:absolute;left:var(--arrow);top:0;width:10px;height:10px;
+ background:inherit;transform:translate(-50%,-50%) rotate(45deg);
+ box-shadow:-1px -1px light-dark(#efa49d,#b05e58)
+}
+#ft-contour .ft-app .rangeHint.above::before{top:100%;transform:translate(-50%,-50%) rotate(225deg)}
 
 /* One responsive height for all six leads. Details expand below this area.
    Scale spacing to the available phone height, keeping a readable minimum. */
@@ -352,8 +364,15 @@ button,select{cursor:pointer}
 #ft-contour .ft-app form .surface .picker select:invalid,
 #ft-contour .ft-app form .surface .fatEdit input::placeholder{color:var(--dim);font-weight:700}
 #ft-contour .ft-app form.attempted .surface .picker select:invalid,
-#ft-contour .ft-app form.attempted .surface input:invalid,
+#ft-contour .ft-app form.attempted .surface input:invalid:not([data-editing]),
 #ft-contour .ft-app form .surface input.touched:invalid{background-color:light-dark(#fff0ef,#45292a);box-shadow:0 0 0 1px light-dark(#de8b84,#e49b95)}
+#ft-contour .ft-app form input[data-rejected]:focus{
+ outline:2px solid #d7554a;outline-offset:1px
+}
+#ft-contour .ft-app form .surface .fatEdit input[data-rejected]:focus{
+ border-color:#d7554a;box-shadow:inset 0 0 0 1px #d7554a
+}
+#ft-contour .ft-app form input[data-rejected]::selection{background:#ffc2bb;color:#772020}
 
 #ft-contour .ft-app form .measure .suffix{white-space:pre}
 #ft-contour .ft-app .info .activityHint{font-size:13px;margin:0 0 10px}
