@@ -270,13 +270,13 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .main>.surface .short{flex:1 0 auto}
 #ft-contour .ft-app .main>.surface:has(.reveal.on) .short{flex-grow:0}
 #ft-contour .ft-app .main>.surface .reveal{flex-shrink:0}
-#ft-contour .ft-app form.attempted :required:invalid,
-#ft-contour .ft-app form #age:user-invalid{
+#ft-contour .ft-app form.attempted :invalid,
+#ft-contour .ft-app form input.touched:invalid{
  background-color:light-dark(#fff0ef,#45292a);border-color:light-dark(#de8b84,#e49b95);
  box-shadow:inset 0 0 0 1px #c74b4422;
 }
 #ft-contour .ft-app form.attempted .entry :required:invalid,
-#ft-contour .ft-app form .entry #age:user-invalid{
+#ft-contour .ft-app form .entry input.touched:invalid{
  background-color:#ffe9e5;box-shadow:0 0 0 1px #d48a82
 }
 #ft-contour .ft-app form.attempted .entry :invalid::placeholder{color:var(--tone)}
@@ -345,7 +345,8 @@ button,select{cursor:pointer}
 #ft-contour .ft-app form .surface .picker select:invalid,
 #ft-contour .ft-app form .surface .fatEdit input::placeholder{color:var(--dim);font-weight:700}
 #ft-contour .ft-app form.attempted .surface .picker select:invalid,
-#ft-contour .ft-app form.attempted .surface .measure input:invalid{background-color:light-dark(#fff0ef,#45292a);box-shadow:0 0 0 1px light-dark(#de8b84,#e49b95)}
+#ft-contour .ft-app form.attempted .surface input:invalid,
+#ft-contour .ft-app form .surface input.touched:invalid{background-color:light-dark(#fff0ef,#45292a);box-shadow:0 0 0 1px light-dark(#de8b84,#e49b95)}
 
 #ft-contour .ft-app form .measure .suffix{white-space:pre}
 #ft-contour .ft-app .info .activityHint{font-size:13px;margin:0 0 10px}

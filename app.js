@@ -158,7 +158,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.07</div></section>';
+     '<div class="version">FitFatTest · FFS 1.08</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -327,13 +327,31 @@ function readField(el){
 a.addEventListener('input',e=>{
  if(e.target.matches('input,select'))readField(e.target);
 });
+a.addEventListener('focusout',e=>{
+ const input=e.target;
+ if(input.matches('form input')&&(input.value!==''||input.validity.badInput)){
+   input.classList.add('touched');
+ }
+});
+let reportingField=null;
 a.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.isComposing||!e.target.matches('form input'))return;
- // The input event already updated the draft. Finish editing without submitting.
  e.preventDefault();
- e.target.blur();
+ const input=e.target;
+ // The combined height constraint is attached to inches even when feet changed.
+ const inches=input.form.elements.namedItem('inches');
+ const field=input.id==='feet'&&input.validity.valid&&inches.validity.customError?inches:input;
+ if(field.validity.valid){
+   input.blur();
+   return;
+ }
+ field.classList.add('touched');
+ // reportValidity fires the same invalid event as a full form submission.
+ reportingField=field;
+ try{field.reportValidity()}finally{reportingField=null}
 });
 a.addEventListener('invalid',e=>{
+ if(e.target===reportingField)return;
  s.attempted=true;
  e.target.form.classList.add('attempted');
  const panel=e.target.closest('.reveal');
