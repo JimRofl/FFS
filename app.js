@@ -158,7 +158,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.06</div></section>';
+     '<div class="version">FitFatTest · FFS 1.07</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -328,8 +328,10 @@ a.addEventListener('input',e=>{
  if(e.target.matches('input,select'))readField(e.target);
 });
 a.addEventListener('keydown',e=>{
- // Block implicit submission while editing, but keep keyboard activation of buttons.
- if(e.key==='Enter'&&!e.isComposing&&e.target.matches('form input'))e.preventDefault();
+ if(e.key!=='Enter'||e.isComposing||!e.target.matches('form input'))return;
+ // The input event already updated the draft. Finish editing without submitting.
+ e.preventDefault();
+ e.target.blur();
 });
 a.addEventListener('invalid',e=>{
  s.attempted=true;
