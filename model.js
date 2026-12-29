@@ -2,16 +2,16 @@
 const PRESET={age:44,sex:'male',height:185,weight:109,chest:117,hips:112,abdomen:108,waist:103,neck:42,wrist:20,activity:'1.375',goal:'lose',bodyfat:''};
 // min, max, placeholder, step
 const fields={
-  age:[20,100,39,1],
-  height:[100,250,170,0.1],
-  weight:[25,350,75,0.1],
+  age:[20,100,35,1],
+  height:[100,250,165,0.1],
+  weight:[25,350,65,0.1],
   chest:[45,250,94,0.1],
-  hips:[45,250,98,0.1],
-  abdomen:[35,250,86,0.1],
-  waist:[35,220,82,0.1],
-  neck:[20,80,35,0.1],
+  hips:[45,250,100,0.1],
+  abdomen:[35,250,85,0.1],
+  waist:[35,220,78,0.1],
+  neck:[20,80,33,0.1],
   wrist:[10,35,16,0.1],
-  bodyfat:[2,70,null,0.1]
+  bodyfat:[2,70,28,0.1]
 };
 const choices={
  sex:{male:'male_2',female:'female_2'},

@@ -45,7 +45,6 @@ const restored=saved && Number(saved.age)<fields.age[0] && valid({...saved,age:f
 const initial=valid(saved)?saved:restored??{sex:'female'};
 let draft=demo?{...PRESET}:initial;
 let result=calculate(draft);
-let backup=demo?{draft:initial,result:calculate(initial)}:null;
 function save(){
  const {mode,units,sound}=s;
  write('settings',{languageOverride:pref.languageOverride,theme:mode,units,sound});
@@ -55,13 +54,19 @@ function activityHint(){
  const key=choices.activity[draft.activity];
  return key?phrase(key+'_info'):'';
 }
-function preset(){
- if(!s.sample){
-   backup={draft,result};draft={...PRESET};result=calculate(draft);
- }else{
-   ({draft,result}=backup);backup=null;
+function resetData(usePreset){
+ s.sample=usePreset;
+ draft=usePreset?{...PRESET}:{sex:'female'};
+ result=usePreset?calculate(draft):null;
+ s.attempted=false;s.settings=false;s.tab=0;s.open=[];
+ if(!usePreset){
+   try{localStorage.removeItem('ffs.data')}catch{}
+   if(demo){
+     const url=new URL(location.href);
+     url.searchParams.delete('demo');
+     history.replaceState(history.state,'',url);
+   }
  }
- s.attempted=false;s.sample=!s.sample;s.settings=false;s.tab=0;s.open=[];
 }
 function render(){
  const en=s.lang;
@@ -88,7 +93,7 @@ function render(){
  const names=t('my_data_body_shape');
  const btn=(action,html,cl,label='')=>'<button type="button" class="cursor-interaction '+cl+'" data-act="'+action+'"'+(label?' aria-label="'+label+'"':'')+'>'+html+'</button>';
 
- const head='<div class="top row">'+'<div class="brand">'+logo+btn('preset','','preset',s.sample?t('close_example'):t('use_sample_data'))+'</div>'+btn('settings',icon(s.settings?11:6,23),'util',s.settings?t('close_3'):t('settings'))+'</div>';
+ const head='<div class="top row">'+'<div class="brand">'+logo+btn('preset','','preset',s.sample?t('clear_data'):t('use_sample_data'))+'</div>'+btn('settings',icon(s.settings?11:6,23),'util',s.settings?t('close_3'):t('settings'))+'</div>';
  const dock='<nav class="dock" aria-label="'+t('screens')+'">'+tab.map((label,i)=>'<button type="button" class="cursor-interaction" data-act="'+i+'" aria-label="'+names[i]+'" aria-pressed="'+(s.tab===i&&!s.settings)+'"><span>'+icon(i,21)+'</span>'+label+'</button>').join('')+'</nav>';
  function pair(a,b,c,d){return '<div class="pair"><div><span>'+a+'</span><b>'+b+'</b></div><div><span>'+c+'</span><b>'+d+'</b></div></div>'}
 
@@ -122,14 +127,15 @@ function render(){
  const field=(id,label,unit='')=>{
    const raw=draft[id]??'';
    if(choices[id]){
-     return '<label class="line picker"><span>'+label+'</span><select id="'+id+'" required><option disabled value="" '+(!raw?'selected':'')+'>'+t('hint_option')+'</option>'+
+     const example=id==='goal'?t('maintain_weight'):t('light_1_375');
+     return '<label class="line picker"><span>'+label+'</span><select id="'+id+'" required><option disabled hidden value="" '+(!raw?'selected':'')+'>'+example+'</option>'+
        Object.entries(choices[id]).map(([v,name])=>'<option value="'+v+'" '+(String(raw)===v?'selected':'')+'>'+t(name)+'</option>').join('')+'</select></label>';
    }
    const {min,max,step}=limits(id,imperial);
    const scale=inputScale(id,imperial);
    const value=raw===''?'':displayNumber(raw/scale);
    const example=fields[id][2];
-   const hint=id==='bodyfat'?t('hint_bodyfat'):Math.round(example/scale);
+   const hint=id==='bodyfat'&&s.sample?t('hint_bodyfat'):Math.round(example/scale);
    const input='<input id="'+id+'" type="number" inputmode="'+(step===1?'numeric':'decimal')+'" min="'+min+'" max="'+max+'" step="'+step+'" placeholder="'+hint+'" value="'+value+'" '+(id==='bodyfat'?'':'required')+'>';
    if(id==='weight')return '<label class="big weightInput"><span class="weightLine">'+
      '<span aria-hidden="true">'+(value===''?hint:f(value))+'</span>'+input+'</span>'+
@@ -158,20 +164,21 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.10</div></section>';
+     '<div class="version">FitFatTest · FFS 1.11</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
      '<span>'+t('sex_13')+'<i aria-hidden="true"></i></span><b>'+t(choices.sex[draft.sex])+'</b></button>';
    const [feet,inches]=draft.heightDraft??heightParts(draft.height);
+   const [sampleFeet,sampleInches]=heightParts(fields.height[2]);
    const heightField=imperial?
      '<div class="stature"><span>'+height+' · ′ / ″</span><div>'+
-     '<input id="feet" type="number" aria-label="'+height+' ('+t('ft')+')" min="3" max="8" step="1" placeholder="5" inputmode="numeric" value="'+feet+'" required>'+
-     '<input id="inches" type="number" aria-label="'+height+' ('+t('inch')+')" min="0" max="11.9" step="0.1" placeholder="7" inputmode="decimal" value="'+inches+'" required></div></div>':
+     '<input id="feet" type="number" aria-label="'+height+' ('+t('ft')+')" min="3" max="8" step="1" placeholder="'+sampleFeet+'" inputmode="numeric" value="'+feet+'" required>'+
+     '<input id="inches" type="number" aria-label="'+height+' ('+t('inch')+')" min="0" max="11.9" step="0.1" placeholder="'+f(sampleInches)+'" inputmode="decimal" value="'+inches+'" required></div></div>':
      field('height',height,cm);
    main='<section class="hero entry"><div class="lead">'+contour+'<div class="row between entryTitle">'+
      '<span class="row eyebrow">'+icon(0,18)+names[0]+'</span>'+
-     btn('preset',s.sample?t('close_example'):t('example'),'example')+'</div>'+
+     btn('clear',t('clear_data'),'clearData')+'</div>'+
      field('weight',wt)+'<div class="pair basics">'+sexControl+field('age',t('age'))+heightField+'</div></div></section>'+
      card(t('measurements'),grid(field('chest',chest,cm)+field('waist',waist,cm)+field('hips',hips,cm)+
         field('neck',t('neck'),cm)+field('abdomen',abdomen,cm)+field('wrist',wrist,cm)),
@@ -286,7 +293,7 @@ function render(){
      message.className='fieldError';
      message.id='error-'+field.id;
      message.setAttribute('aria-live','polite');
-     field.closest('.info,.short,.entry').append(message);
+     form.append(message);
      field.setAttribute('aria-describedby',message.id);
      showFieldError(field);
    }
@@ -313,7 +320,7 @@ function showFieldError(field,force=false){
  const show=!field.validity.valid&&(force||s.attempted||field.value!==''||field.validity.badInput);
  field.classList.toggle('touched',show);
  field.setAttribute('aria-invalid',String(show));
- const text=show?fieldError(field):'';
+ const text=show?(field.dataset.rejected?field.validationMessage:fieldError(field)):'';
  if(message.textContent!==text)message.textContent=text;
 }
 // The value attribute (defaultValue) holds the last confirmed display value.
@@ -354,16 +361,15 @@ function positionHint(){
 }
 function hideHint(){
  const tip=a.querySelector('.rangeHint');
- if(tip){tip.textContent='';tip.classList.remove('rangeHint','above')}
+ if(tip)tip.classList.remove('rangeHint','above');
 }
 function showHint(field){
  hideHint();
  const message=document.getElementById('error-'+field.id);
- field.form.append(message);
  message.classList.add('rangeHint');
  field.classList.add('touched');
  field.setAttribute('aria-invalid','true');
- message.textContent=field.validationMessage;
+ message.textContent=field.dataset.rejected?field.validationMessage:fieldError(field);
  positionHint();
 }
 window.addEventListener('resize',positionHint);
@@ -371,10 +377,10 @@ a.addEventListener('transitionend',e=>{
  if(e.target.matches('.reveal'))positionHint();
 });
 function rejectEdit(field){
- const value=s.lang?field.value:field.value.replace('.',',');
- const text=(value?phrase('rejected_number').replace('{value}',value)+' ':'')+fieldError(field);
+ const text=fieldError(field);
  field.value=field.defaultValue;
  resizeNumber(field);
+ delete field.dataset.pending;
  delete field.dataset.editing;
  // Block the same click from calculating with the restored value.
  field.dataset.rejected='true';
@@ -396,6 +402,7 @@ function finishEdit(field){
  if(!field.hasAttribute('data-editing'))return;
  validateNumber(field);
  if(!field.validity.valid){rejectEdit(field);return}
+ delete field.dataset.pending;
  delete field.dataset.editing;
  if(field.value===field.defaultValue)return;
  field.defaultValue=field.value;
@@ -411,6 +418,14 @@ function finishEdit(field){
  }
  result=null;
 }
+// Zero is valid as the inches part of a height, e.g. 6 ft 0 in.
+function startsWithZero(field){
+ return field.value.startsWith('0')&&!(field.id==='inches'&&/^0(?:\.\d*)?$/.test(field.value));
+}
+a.addEventListener('beforeinput',e=>{
+ const field=e.target;
+ if(field.matches('form input')&&field.id!=='inches'&&field.value===''&&e.data==='0')e.preventDefault();
+});
 a.addEventListener('input',e=>{
  const field=e.target;
  if(!field.matches('input,select'))return;
@@ -422,6 +437,13 @@ a.addEventListener('input',e=>{
    showFieldError(field);
    return;
  }
+ // Paste, replacement and virtual keyboards can bypass beforeinput.
+ if(startsWithZero(field)){
+   field.value=field.dataset.pending??field.defaultValue;
+   resizeNumber(field);
+   return;
+ }
+ field.dataset.pending=field.value;
  delete field.dataset.rejected;
  field.dataset.editing='true';
  field.setCustomValidity('');
@@ -434,7 +456,7 @@ a.addEventListener('focusout',e=>{
  if(e.target.matches('form input'))finishEdit(e.target);
 });
 a.addEventListener('focusin',e=>{
- if(e.target.matches('form input[data-rejected]'))showHint(e.target);
+ if(e.target.matches('form [aria-invalid="true"]'))showHint(e.target);
 });
 let reportingField=null;
 a.addEventListener('keydown',e=>{
@@ -470,9 +492,9 @@ a.addEventListener('invalid',e=>{
    s.open.push(id);syncCards();
  }
  if(field.dataset.editing)rejectEdit(field);
- else if(field.dataset.rejected)showHint(field);
  else showFieldError(field,true);
- if(field===field.form.querySelector('input:invalid,select:invalid'))field.focus();
+ const first=field.form.querySelector('[data-rejected]')||field.form.querySelector('input:invalid,select:invalid');
+ if(field===first){field.focus();showHint(field)}
 },true);
 function go(tab){
  s.tab=tab;s.settings=false;render();window.scrollTo(0,0);
@@ -508,7 +530,7 @@ a.addEventListener('click',e=>{
  }
  const b=e.target.closest('[data-act]');if(!b)return;
  const v=b.dataset.act;
- if(v==='preset')preset();
+ if(v==='preset'||v==='clear')resetData(v==='preset'&&!s.sample);
  else if(v.startsWith('sound'))s.sound=Number(v[5]);
  else if(v==='settings')s.settings=!s.settings;
  else if(v==='sex'){
@@ -523,7 +545,7 @@ a.addEventListener('click',e=>{
  else if(v.startsWith('units'))s.units=Number(v[5]);
  else {s.settings=false;s.tab=Number(v)}
  render();save();
- if(v==='preset'||v==='settings'||/^\d$/.test(v))window.scrollTo(0,0);
+ if(v==='preset'||v==='clear'||v==='settings'||/^\d$/.test(v))window.scrollTo(0,0);
  if(e.detail===0)(a.querySelector('[data-act="'+v+'"]')||a.querySelector('.dock [aria-pressed=true]'))?.focus({preventScroll:true});
 });
 let touch;

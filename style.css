@@ -15,6 +15,7 @@ button,select{cursor:pointer}
  --forest:light-dark(#073e32,#0a493b);--lime:light-dark(#c3f9c8,#bdfbc7);--snow:light-dark(#fff,#f5fff9);
  --tint:light-dark(#ceefde,#bcdfcd);--tone:var(--forest);--lead-height:264px;
  --radius:30px; --pad:18px;--g:14px;
+ --example:light-dark(#c4c9c7,#63736e);--error:light-dark(#d25e53,#ed9186);
  width:100%;box-sizing:border-box;min-width:0;background:var(--bg);color:var(--ink);box-shadow:0 14px 36px -16px #08291f30,0 2px 6px #153c2908;
  font:400 15px/1.3 FTSN,system-ui,sans-serif;letter-spacing:-.18px;text-align:left;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;
 }
@@ -84,7 +85,7 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .choice button{flex:1;text-align:center;border-radius:11px;padding:11px 5px;font-weight:600;font-size:14px}
 #ft-contour .ft-app .choice [aria-pressed=true]{background:var(--sheet);box-shadow:0 2px 4px #102d2412;color:var(--green)}
 #ft-contour .ft-app .choices h3{margin:12px 0}
-#ft-contour .ft-app .choices h2{margin:6px 0 10px}
+#ft-contour .ft-app .choices h2{margin:6px 0 32px}
 #ft-contour .ft-app .choices .choice+h3{margin-top:27px}
 @container(max-width:370px){
  #ft-contour .ft-app{--pad:12px;border-radius:0}
@@ -105,7 +106,7 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .switch{width:100%;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:18px;font-weight:700;line-height:1.18;letter-spacing:-.45px;min-height:44px}
 #ft-contour .ft-app .switch .indicator{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--dim);flex-shrink:0}
 #ft-contour .ft-app .switch .indicator svg{transition:transform .25s}
-#ft-contour .ft-app .hero .indicator,#ft-contour .ft-app .entry .example{background:var(--tone);color:var(--tint)}
+#ft-contour .ft-app .hero .indicator,#ft-contour .ft-app .entry .clearData{background:var(--tone);color:var(--tint)}
 #ft-contour .ft-app .switch[aria-expanded=true] .indicator svg{transform:rotate(90deg)}
 #ft-contour .ft-app .surface .switch[aria-expanded=true] .indicator{background:var(--wash);color:var(--green)}
 #ft-contour .ft-app .reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows .29s cubic-bezier(.2,.65,.23,1),opacity .2s;opacity:0}
@@ -178,7 +179,7 @@ button,select{cursor:pointer}
 #ft-contour .ft-app option{color:CanvasText;background:Canvas}
 #ft-contour .ft-app input::placeholder,#ft-contour .ft-app select:invalid{color:var(--dim);font-weight:400;opacity:.82}
 
-#ft-contour .ft-app .entry .example{font-weight:600;font-size:14px;min-height:34px;border-radius:20px;padding:5px 14px;}
+#ft-contour .ft-app .entry .clearData{font-weight:600;font-size:14px;min-height:34px;border-radius:20px;padding:5px 14px;}
 
 #ft-contour .ft-app .info .match{background:var(--wash);color:var(--green);border-radius:12px}
 #ft-contour .ft-app .hero .info .match{background:color-mix(in srgb,var(--tone) 9%,transparent);color:var(--lime)}
@@ -192,8 +193,11 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .version{color:var(--dim);text-align:center;font-size:13px;padding-top:18px;margin-top:auto}
 #ft-contour .ft-app .matrix{overflow-wrap:anywhere}
 #ft-contour .ft-app .info{overflow-wrap:anywhere}
+@media (orientation:landscape), (pointer:fine), (min-width:1100px){
+ #ft-contour .ft-app{max-width:800px}
+}
 @media(min-width:760px){
- #ft-contour .ft-app{--pad:clamp(24px,3vw,60px)}
+ #ft-contour .ft-app{--pad:24px}
  #ft-contour .ft-app .top{padding-block:25px}
  #ft-contour .ft-app .lead{padding:14px 30px 20px}
  #ft-contour .ft-app .hero .info{margin-inline:30px}
@@ -233,7 +237,7 @@ button,select{cursor:pointer}
   font:inherit;letter-spacing:inherit;text-overflow:clip;cursor:text
 }
 #ft-contour .ft-app .entry input:focus{outline:2px solid var(--lime);outline-offset:2px}
-#ft-contour .ft-app .entry input::placeholder{color:var(--tone);font-weight:inherit;opacity:.6}
+#ft-contour .ft-app .entry input::placeholder{color:#aabeb5;font-weight:inherit;opacity:1}
 #ft-contour .ft-app .weightLine input{position:absolute;inset:0;height:100%}
 #ft-contour .ft-app .weightCaption::before{content:"· ";color:var(--lime)}
 #ft-contour .ft-app .weightCaption{color:var(--muted-ink);font-size:14px;font-weight:500;line-height:1.1;letter-spacing:-.15px}
@@ -245,8 +249,8 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .sexToggle[aria-pressed=true] i::after{transform:translateX(11px)}
 #ft-contour .ft-app .stature>div{display:grid;grid-template-columns:1.3em minmax(0,2.2em);gap:6px}
 #ft-contour .ft-app .stature input,#ft-contour .ft-app .basics>label:last-child input{width:100%}
-#ft-contour .ft-app .info:has(.activityHint){border:0;padding-top:0}
-#ft-contour .ft-app .activityHint+.full{border-top:1px solid var(--hair);padding-top:12px}
+#ft-contour .ft-app .info:has(.activityHint){--divider-space:22px;border:0;padding-top:0}
+#ft-contour .ft-app .activityHint+.full{border-top:1px solid var(--hair)}
 #ft-contour .ft-app .activityHint:empty{display:none}
 #ft-contour .ft-app .footnotes p{margin-top:0;font-size:13px}
 #ft-contour .ft-app .footnotes p+p{margin-top:9px}
@@ -271,33 +275,22 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .main>.surface:has(.reveal.on) .short{flex-grow:0}
 #ft-contour .ft-app .main>.surface .reveal{flex-shrink:0}
 #ft-contour .ft-app form{position:relative}
-#ft-contour .ft-app form.attempted :invalid:not([data-editing]),
-#ft-contour .ft-app form input.touched:invalid{
- background-color:light-dark(#fff0ef,#45292a);border-color:light-dark(#de8b84,#e49b95);
- box-shadow:inset 0 0 0 1px #c74b4422;
+#ft-contour .ft-app form.main :is(input,select)[aria-invalid=true]{
+ outline:1px solid var(--error);outline-offset:2px;
 }
-#ft-contour .ft-app form.attempted .entry :required:invalid:not([data-editing]),
-#ft-contour .ft-app form .entry input.touched:invalid{
- background-color:#ffe9e5;box-shadow:0 0 0 1px #d48a82
-}
-#ft-contour .ft-app form.attempted .entry :invalid::placeholder{color:var(--tone)}
-#ft-contour .ft-app form.attempted :invalid:focus-visible{outline-color:#ffada3}
-#ft-contour .ft-app .fieldError:empty{display:none}
-#ft-contour .ft-app .fieldError:not(:empty){
- margin-top:8px;padding:8px 12px;border-radius:10px;
- font:600 14px/1.35 FTSN,sans-serif;color:light-dark(#942e27,#ffccc5);
- background:light-dark(#fff0ed,#492623)
-}
-#ft-contour .ft-app .entry .fieldError:not(:empty){margin:0 16px 10px}
-#ft-contour .ft-app .fieldError.rangeHint:not(:empty){
- position:absolute;z-index:3;pointer-events:none;margin:0;
- width:max-content;max-width:min(280px,calc(100% - 16px));overflow-wrap:anywhere;
- box-shadow:0 3px 14px #3b171522,0 0 0 1px light-dark(#efa49d,#b05e58)
+#ft-contour .ft-app form.main .picker select[aria-invalid=true]{outline-offset:-2px}
+#ft-contour .ft-app form .fieldError{display:none}
+#ft-contour .ft-app form .fieldError.rangeHint:not(:empty){
+ display:block;position:absolute;z-index:3;pointer-events:none;
+ width:max-content;max-width:min(248px,calc(100% - 16px));overflow-wrap:anywhere;
+ padding:7px 11px;border-radius:10px;
+ font:600 13px/1.35 FTSN,sans-serif;color:light-dark(#a33832,#ffb9b2);
+ background:var(--sheet);box-shadow:0 3px 14px #2e28241a,0 0 0 1px light-dark(#f1d1cd,#79443d)
 }
 #ft-contour .ft-app .rangeHint::before{
  content:'';position:absolute;left:var(--arrow);top:0;width:10px;height:10px;
  background:inherit;transform:translate(-50%,-50%) rotate(45deg);
- box-shadow:-1px -1px light-dark(#efa49d,#b05e58)
+ box-shadow:-1px -1px light-dark(#f1d1cd,#79443d)
 }
 #ft-contour .ft-app .rangeHint.above::before{top:100%;transform:translate(-50%,-50%) rotate(225deg)}
 
@@ -346,8 +339,8 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .digits{display:inline-block;position:relative;min-width:.7em;max-width:3.1em}
 #ft-contour .ft-app .digits>span{display:block;visibility:hidden;white-space:pre;overflow:hidden;padding-right:.025em}
 #ft-contour .ft-app form .surface .digits input{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;margin:0;background:transparent;border:0;border-radius:4px;font:inherit;color:inherit;letter-spacing:inherit;text-overflow:clip}
-#ft-contour .ft-app form .measure:has(input:placeholder-shown) b{color:var(--dim)}
-#ft-contour .ft-app form .measure input::placeholder{font-weight:inherit;color:inherit}
+#ft-contour .ft-app form .measure:has(input:placeholder-shown) b{color:var(--example)}
+#ft-contour .ft-app form .measure input::placeholder{font-weight:inherit;color:inherit;opacity:1}
 #ft-contour .ft-app form .surface .plan{margin-top:5px}
 #ft-contour .ft-app form .surface .line{
  display:grid;grid-template-columns:minmax(0,1fr) var(--field-width);align-items:center;gap:8px;padding:0;min-height:35px
@@ -358,24 +351,18 @@ button,select{cursor:pointer}
  background-color:transparent;border:0;margin:0;padding:0 21px 0 0;border-radius:5px;
  background-position:calc(100% - 6px) 53%,calc(100% - 1px) 53%
 }
-#ft-contour .ft-app form .surface .fatEdit{padding-top:10px}
-#ft-contour .ft-app form .surface .fatEdit input{padding:0 10px;border:1px solid var(--hair)}
+#ft-contour .ft-app form .surface .fatEdit{padding-top:var(--divider-space)}
+#ft-contour .ft-app form .surface .fatEdit input{padding:0 10px;border:1px solid var(--hair);align-self:stretch;height:auto}
 #ft-contour .ft-app form .surface .fatEdit input:focus{outline:none;border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 #ft-contour .ft-app form .surface .picker select:invalid,
-#ft-contour .ft-app form .surface .fatEdit input::placeholder{color:var(--dim);font-weight:700}
-#ft-contour .ft-app form.attempted .surface .picker select:invalid,
-#ft-contour .ft-app form.attempted .surface input:invalid:not([data-editing]),
-#ft-contour .ft-app form .surface input.touched:invalid{background-color:light-dark(#fff0ef,#45292a);box-shadow:0 0 0 1px light-dark(#de8b84,#e49b95)}
-#ft-contour .ft-app form input[data-rejected]:focus{
- outline:2px solid #d7554a;outline-offset:1px
+#ft-contour .ft-app form .surface .fatEdit input::placeholder{color:var(--example);font-weight:700;opacity:1}
+#ft-contour .ft-app form .surface .fatEdit input[aria-invalid=true]{
+ border-color:var(--error);box-shadow:none;outline:none
 }
-#ft-contour .ft-app form .surface .fatEdit input[data-rejected]:focus{
- border-color:#d7554a;box-shadow:inset 0 0 0 1px #d7554a
-}
-#ft-contour .ft-app form input[data-rejected]::selection{background:#ffc2bb;color:#772020}
+#ft-contour .ft-app form input[data-rejected]::selection{background:transparent;color:inherit}
 
 #ft-contour .ft-app form .measure .suffix{white-space:pre}
-#ft-contour .ft-app .info .activityHint{font-size:13px;margin:0 0 10px}
+#ft-contour .ft-app .info .activityHint{font-size:13px;margin:0 0 var(--divider-space)}
 #ft-contour .ft-app .digits input:focus{outline-offset:2px}
 @media(max-width:759px){
  #ft-contour .ft-app .main{padding-bottom:clamp(8px,calc(6px + var(--space)),16px)}

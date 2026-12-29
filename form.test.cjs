@@ -14,7 +14,17 @@ async function check(browser, width, height, hasTouch) {
   const tab = () => page.locator('.ft-app').getAttribute('data-tab');
   const calculate = page.locator('form .cta');
   const attempted = () => page.locator('form.attempted').count();
-  const marked = el => el.evaluate(input => getComputedStyle(input).backgroundColor !== 'rgba(0, 0, 0, 0)');
+  const marked = el => el.evaluate(input => {
+    const css=getComputedStyle(input);
+    const color=getComputedStyle(document.querySelector('.ft-app')).getPropertyValue('--error');
+    const swatch=document.createElement('span');
+    swatch.style.color=color;
+    input.form.append(swatch);
+    const red=getComputedStyle(swatch).color;
+    swatch.remove();
+    return (css.outlineWidth==='1px' && css.outlineColor===red) ||
+           (css.borderTopWidth==='1px' && css.borderTopColor===red);
+  });
   async function warning(id, pattern) {
     const input = page.locator('#'+id);
     const message = page.locator('#error-'+id);
@@ -51,13 +61,45 @@ async function check(browser, width, height, hasTouch) {
     }
   }
 
+  async function emptyForm(){
+    assert.equal(await tab(),'0');
+    assert.equal(await attempted(),0);
+    assert.equal(await page.locator('#sex').getAttribute('aria-pressed'),'false');
+    assert.equal(await page.locator('form input,form select').evaluateAll(els=>els.every(e=>e.value==='')),true);
+    assert.equal(await page.locator('form input').evaluateAll(els=>els.every(e=>!!e.placeholder)),true);
+    assert.equal(await page.locator('form [aria-invalid=true],form .reveal.on').count(),0);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('ffs.data')),null);
+  }
+  await emptyForm();
+  assert.equal(await page.locator('.clearData').innerText(),'Очистить');
+  const frame=await page.locator('.ft-app').boundingBox();
+  const wide=width>height||!hasTouch||width>=1100;
+  assert.equal(frame.width,wide?Math.min(800,width):width);
+  assert.ok(Math.abs(frame.x-(width-frame.width)/2)<1);
+  // A padded value must never survive typing or a paste-like replacement.
+  const weight=page.locator('#weight');
+  await weight.pressSequentially('0000000000');
+  assert.equal(await weight.inputValue(),'','Leading zeroes must not appear');
+  await weight.pressSequentially('105.5');
+  await weight.press('Enter');
+  assert.equal(await weight.inputValue(),'105.5');
+  await weight.fill('000099');
+  assert.doesNotMatch(await weight.inputValue(),/^0/);
+  await click('clear');
+  await emptyForm();
+  await calculate.click();
+  assert.equal(await tab(),'0');
+  assert.equal(await page.locator('form [aria-invalid=true]').count(),11);
+  await warning('weight',/25.*350/);
+  await click('clear');
+  await emptyForm();
   // A single edit must not flag the rest of a partially filled form.
   await enter('weight','24',false);
   await warning('weight', /Текущий вес.*от 25 до 350 кг/);
   assert.equal(await page.inputValue('#weight'),'');
   await enter('weight','25',true);
   await enter('weight','999',false);
-  await warning('weight', /Значение 999 отклонено.*от 25 до 350 кг/);
+  await warning('weight', /от 25 до 350 кг/);
   assert.equal(await page.inputValue('#weight'),'25');
   await enter('weight','25',true);
   await enter('age','19',false);
@@ -75,8 +117,13 @@ async function check(browser, width, height, hasTouch) {
   await calculate.click();
   assert.equal(await tab(),'0');
   assert.equal(await attempted(),1);
+  await page.focus('#height');
   await warning('height', /Рост.*от 100 до 250 см/);
 
+  await click('preset');
+  assert.equal(await weight.inputValue(),'109');
+  await click('preset');
+  await emptyForm();
   await click('preset');
   await enter('weight','351',false);
   await page.keyboard.type('111');
@@ -94,6 +141,12 @@ async function check(browser, width, height, hasTouch) {
   assert.equal(await page.inputValue('#weight'),'109');
   await click('preset'); await click('preset');
   await page.locator('[data-card="0-1"]').click();
+  await page.locator('#bodyfat').scrollIntoViewIfNeeded();
+  const gaps=await page.evaluate(()=>{
+    const rect=q=>document.querySelector(q).getBoundingClientRect();
+    return [rect('.fatEdit').top-rect('.activityHint').bottom, rect('#bodyfat').top-rect('.fatEdit').top-1];
+  });
+  assert.deepEqual(gaps,[22,22]);
   for (const id of ['weight','age','height','chest','waist','hips','neck','abdomen','wrist','bodyfat']) {
     const [min,max] = await page.locator('#'+id).evaluate(e => [Number(e.min),Number(e.max)]);
     await enter(id,String(max+1),false,'NumpadEnter');
@@ -116,6 +169,8 @@ async function check(browser, width, height, hasTouch) {
   await enter('feet','5',true);
   await enter('inches','12',false);
   await enter('inches','0',true);
+  await page.locator('#inches').pressSequentially('0');
+  assert.equal(await page.inputValue('#inches'),'0');
   // Valid parts can still make an invalid combined height.
   await page.fill('#feet','3');
   await page.press('#feet','Enter');
@@ -148,6 +203,33 @@ async function check(browser, width, height, hasTouch) {
   await warning('weight', /Current weight.*55\.1.*771\.6 lb/);
   await page.fill('#weight','160');
   assert.equal(await page.locator('#error-weight').isVisible(),false);
+  await click('clear');
+  await emptyForm();
+  assert.equal(await page.locator('.clearData').innerText(),'Clear');
+  assert.equal(await page.locator('#inches').count(),1);
+  await click('settings');
+  await click('mode2'); await click('sound0'); await click('units0'); await click('settings');
+  const prefs=await page.evaluate(()=>localStorage.getItem('ffs.settings'));
+  for(const action of ['clear','preset']){
+    for(const [id,value] of Object.entries({weight:65,age:35,height:165,chest:94,waist:78,hips:100,neck:33,abdomen:85,wrist:16})){
+      await page.fill('#'+id,String(value));
+    }
+    await page.selectOption('#goal','maintain');
+    await page.selectOption('#activity','1.375');
+    await calculate.click();
+    assert.equal(await tab(),'1');
+    assert.ok(await page.evaluate(()=>localStorage.getItem('ffs.data')));
+    await click(0);
+    if(action==='preset')await click('preset');
+    await click(action);
+    await emptyForm();
+    await page.reload();
+    await emptyForm();
+    assert.equal(await page.evaluate(()=>localStorage.getItem('ffs.settings')),prefs);
+    await click(5);
+    assert.ok(await page.locator('.message').isVisible());
+    await click(0);
+  }
   assert.deepEqual(errors,[]);
   await page.close();
   console.log('PASS',width,height,url);

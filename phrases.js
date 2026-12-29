@@ -92,9 +92,9 @@ window.PHRASES = {
     "ru": "ккал",
     "en": "kcal"
   },
-  "close_example": {
-    "ru": "Убрать пример",
-    "en": "Close example"
+  "clear_data": {
+    "ru": "Очистить",
+    "en": "Clear"
   },
   "use_sample_data": {
     "ru": "Подставить пример",
@@ -231,10 +231,6 @@ window.PHRASES = {
   "button_sounds": {
     "ru": "Звуки",
     "en": "Sounds"
-  },
-  "example": {
-    "ru": "Пример",
-    "en": "Example"
   },
   "age": {
     "ru": "Возраст",
@@ -672,10 +668,6 @@ window.PHRASES = {
     "ru": "Активность",
     "en": "Activity"
   },
-  "hint_option": {
-    "ru": "выберите вариант",
-    "en": "select an option"
-  },
   "sedentary_1_20": {
     "ru": "Малоактивная",
     "en": "Sedentary"
@@ -863,10 +855,6 @@ window.PHRASES = {
   "age_minimum": {
     "ru": "Укажите возраст от 20 лет.",
     "en": "Enter an age of 20 or older."
-  },
-  "rejected_number": {
-    "ru": "Значение {value} отклонено.",
-    "en": "Value {value} was rejected."
   },
   "field_range": {
     "ru": "{name} — от {min} до {max} {unit}.",
