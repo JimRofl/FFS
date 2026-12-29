@@ -158,7 +158,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.08</div></section>';
+     '<div class="version">FitFatTest · FFS 1.09</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -283,14 +283,51 @@ function render(){
  if(form){
    form.classList.toggle('attempted',s.attempted);
    validateAge(form.querySelector('#age'));
+   for(const field of form.querySelectorAll('input,select')){
+     const message=document.createElement('div');
+     message.className='fieldError';
+     message.id='error-'+field.id;
+     message.setAttribute('aria-live','polite');
+     field.closest('.info,.short,.entry').append(message);
+     field.setAttribute('aria-describedby',message.id);
+     showFieldError(field);
+   }
  }
+}
+function fieldError(field){
+ const {id,validity}=field;
+ const names={weight:'current_weight_4',bodyfat:'known_body_fat_12',feet:'height_feet',
+   inches:'height_inches',activity:'activity_10',goal:'target'};
+ const name=phrase(names[id]||id);
+ if(field.tagName==='SELECT')return phrase('missing_option').replace('{name}',name);
+ if(id==='inches'&&validity.customError)return phrase('height_limit');
+ const units={weight:phrase(s.units?'lb':'kg_1'),age:phrase('age_unit'),feet:'′',inches:'″',bodyfat:'%'};
+ const unit=units[id]||(s.units?'″':phrase('cm').trim());
+ const number=value=>s.lang?value:value.replace('.',',');
+ const range=phrase('field_range').replace('{name}',name).replace('{min}',number(field.min))
+   .replace('{max}',number(field.max)).replace('{unit}',unit);
+ if(validity.badInput)return range+' '+phrase('number_only');
+ if(validity.stepMismatch)return range+' '+phrase(field.step==='1'?'integer_only':'one_decimal');
+ return range;
+}
+function showFieldError(field,force=false){
+ const message=document.getElementById('error-'+field.id);
+ const show=!field.validity.valid&&(force||s.attempted||field.value!==''||field.validity.badInput);
+ field.classList.toggle('touched',show);
+ field.setAttribute('aria-invalid',String(show));
+ const text=show?fieldError(field):'';
+ if(message.textContent!==text)message.textContent=text;
 }
 function validateAge(input){
  input.setCustomValidity(input.validity.rangeUnderflow?phrase('age_minimum'):'');
 }
 function validateHeight(){
  const inches=a.querySelector('#inches');
- if(inches)inches.setCustomValidity(draft.height!==''&&draft.height!=null&&(draft.height<100||draft.height>250)?phrase('height_limit'):'');
+ if(!inches)return;
+ inches.setCustomValidity('');
+ if(inches.validity.valid&&a.querySelector('#feet').validity.valid&&(draft.height<100||draft.height>250)){
+   inches.setCustomValidity(phrase('height_limit'));
+ }
 }
 function syncCards(){
  for(const b of a.querySelectorAll('[data-card]')){
@@ -325,13 +362,10 @@ function readField(el){
  result=null;
 }
 a.addEventListener('input',e=>{
- if(e.target.matches('input,select'))readField(e.target);
-});
-a.addEventListener('focusout',e=>{
- const input=e.target;
- if(input.matches('form input')&&(input.value!==''||input.validity.badInput)){
-   input.classList.add('touched');
- }
+ if(!e.target.matches('input,select'))return;
+ readField(e.target);
+ showFieldError(e.target);
+ if(e.target.id==='feet')showFieldError(a.querySelector('#inches'));
 });
 let reportingField=null;
 a.addEventListener('keydown',e=>{
@@ -345,19 +379,24 @@ a.addEventListener('keydown',e=>{
    input.blur();
    return;
  }
- field.classList.add('touched');
  // reportValidity fires the same invalid event as a full form submission.
  reportingField=field;
  try{field.reportValidity()}finally{reportingField=null}
 });
 a.addEventListener('invalid',e=>{
- if(e.target===reportingField)return;
+ // Keep the warning in the card instead of relying on a transient browser popup.
+ e.preventDefault();
+ const field=e.target;
+ showFieldError(field,true);
+ if(field===reportingField){field.focus();return}
  s.attempted=true;
- e.target.form.classList.add('attempted');
- const panel=e.target.closest('.reveal');
- if(!panel||!panel.inert)return;
- const id=document.getElementById(panel.getAttribute('aria-labelledby')).dataset.card;
- s.open.push(id);syncCards();
+ field.form.classList.add('attempted');
+ const panel=field.closest('.reveal');
+ if(panel?.inert){
+   const id=document.getElementById(panel.getAttribute('aria-labelledby')).dataset.card;
+   s.open.push(id);syncCards();
+ }
+ if(field===field.form.querySelector('input:invalid,select:invalid'))field.focus();
 },true);
 function go(tab){
  s.tab=tab;s.settings=false;render();window.scrollTo(0,0);

@@ -281,6 +281,13 @@ button,select{cursor:pointer}
 }
 #ft-contour .ft-app form.attempted .entry :invalid::placeholder{color:var(--tone)}
 #ft-contour .ft-app form.attempted :invalid:focus-visible{outline-color:#ffada3}
+#ft-contour .ft-app .fieldError:empty{display:none}
+#ft-contour .ft-app .fieldError:not(:empty){
+ margin-top:8px;padding:8px 12px;border-radius:10px;
+ font:600 14px/1.35 FTSN,sans-serif;color:light-dark(#942e27,#ffccc5);
+ background:light-dark(#fff0ed,#492623)
+}
+#ft-contour .ft-app .entry .fieldError:not(:empty){margin:0 16px 10px}
 
 /* One responsive height for all six leads. Details expand below this area.
    Scale spacing to the available phone height, keeping a readable minimum. */

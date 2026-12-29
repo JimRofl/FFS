@@ -863,5 +863,37 @@ window.PHRASES = {
   "age_minimum": {
     "ru": "Укажите возраст от 20 лет.",
     "en": "Enter an age of 20 or older."
+  },
+  "field_range": {
+    "ru": "{name} — от {min} до {max} {unit}.",
+    "en": "{name} must be between {min} and {max} {unit}."
+  },
+  "age_unit": {
+    "ru": "лет",
+    "en": "years"
+  },
+  "height_feet": {
+    "ru": "Рост в футах",
+    "en": "Height in feet"
+  },
+  "height_inches": {
+    "ru": "Дюймы роста",
+    "en": "Height in inches"
+  },
+  "integer_only": {
+    "ru": "Введите целое число.",
+    "en": "Enter a whole number."
+  },
+  "one_decimal": {
+    "ru": "Допускается один знак после запятой.",
+    "en": "Use at most one decimal place."
+  },
+  "number_only": {
+    "ru": "Введите число.",
+    "en": "Enter a number."
+  },
+  "missing_option": {
+    "ru": "{name} — выберите вариант.",
+    "en": "{name} — select an option."
   }
 };
