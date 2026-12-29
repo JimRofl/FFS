@@ -60,8 +60,8 @@ window.PHRASES = {
   },
   "off_on": {
     "ru": [
-      "Выкл.",
-      "Вкл."
+      "Выкл",
+      "Вкл"
     ],
     "en": [
       "Off",
@@ -833,24 +833,24 @@ window.PHRASES = {
     ]
   },
   "sedentary_1_20_info": {
-    "ru": "Преимущественно сидячая работа, мало ходьбы и почти нет тренировок.",
-    "en": "Mostly seated work, little walking and hardly any exercise."
+    "ru": "Малая активность — преимущественно сидячая работа, мало ходьбы и почти нет тренировок.",
+    "en": "Sedentary activity — mostly seated work, little walking and hardly any exercise."
   },
   "light_1_375_info": {
-    "ru": "Регулярные прогулки или лёгкие тренировки 1–3 раза в неделю.",
-    "en": "Regular walks or light workouts 1–3 times a week."
+    "ru": "Лёгкая активность — регулярные прогулки или лёгкие тренировки 1–3 раза в неделю.",
+    "en": "Light activity — regular walks or light workouts 1–3 times a week."
   },
   "moderate_1_55_info": {
-    "ru": "Много движения в течение дня или тренировки 3–5 раз в неделю.",
-    "en": "An active day or workouts 3–5 times a week."
+    "ru": "Умеренная активность — много движения в течение дня или тренировки 3–5 раз в неделю.",
+    "en": "Moderate activity — an active day or workouts 3–5 times a week."
   },
   "high_1_725_info": {
-    "ru": "Физическая работа или интенсивные тренировки 6–7 раз в неделю.",
-    "en": "Physical work or intense workouts 6–7 times a week."
+    "ru": "Высокая активность — физическая работа или интенсивные тренировки 6–7 раз в неделю.",
+    "en": "High activity — physical work or intense workouts 6–7 times a week."
   },
   "very_high_1_90_info": {
-    "ru": "Тяжёлая физическая работа или несколько интенсивных тренировок в день.",
-    "en": "Heavy physical labour or multiple intense training sessions each day."
+    "ru": "Очень высокая активность — тяжёлая физическая работа или несколько интенсивных тренировок в день.",
+    "en": "Very high activity — heavy physical labour or multiple intense training sessions each day."
   },
   "height_limit": {
     "ru": "Рост должен быть от 3′ 3,4″ до 8′ 2,4″.",

@@ -29,8 +29,14 @@ const demo=new URLSearchParams(location.search).get('demo')==='1';
 function read(key){try{return JSON.parse(localStorage.getItem('ffs.'+key))}catch{return null}}
 function write(key,val){try{localStorage.setItem('ffs.'+key,JSON.stringify(val))}catch{}}
 const pref=read('settings')||{};
-const systemLanguage=/^ru(?:-|$)/i.test(navigator.language)?0:1;
-const s={attempted:false,tab:demo?5:0,lang:pref.languageOverride??systemLanguage,mode:[1,2].includes(pref.mode)?pref.mode:0,
+// The browser exposes the user's preferred locale, not an independent OS language.
+function preferredLanguage(){
+ const locale=navigator.languages?.[0]||navigator.language||Intl.DateTimeFormat().resolvedOptions().locale;
+ return /^ru(?:[-_]|$)/i.test(locale)?0:1;
+}
+// 1.04 saved Auto even if the user never touched the theme selector.
+const theme=[0,1,2].includes(pref.theme)?pref.theme:(pref.mode===2?2:1);
+const s={attempted:false,tab:demo?5:0,lang:pref.languageOverride??preferredLanguage(),mode:theme,
  units:pref.units===1?1:0,sound:pref.sound===0?0:1,settings:false,open:[],sample:demo};
 const saved=read('data');
 // Preserve the other measurements of a previously saved profile below the new age limit.
@@ -42,7 +48,7 @@ let result=calculate(draft);
 let backup=demo?{draft:initial,result:calculate(initial)}:null;
 function save(){
  const {mode,units,sound}=s;
- write('settings',{languageOverride:pref.languageOverride,mode,units,sound});
+ write('settings',{languageOverride:pref.languageOverride,theme:mode,units,sound});
 }
 function phrase(id){return window.PHRASES[id][s.lang?'en':'ru']}
 function activityHint(){
@@ -129,7 +135,7 @@ function render(){
      '<span aria-hidden="true">'+(value===''?hint:f(value))+'</span>'+input+'</span>'+
      '<small>'+weightUnit+'</small><span class="weightCaption">'+wt+'</span></label>';
    if(id==='age'||id==='height')return '<label><span>'+label+(unit?' · '+unit.trim():'')+'</span>'+input+'</label>';
-   if(id==='bodyfat')return '<label class="line full fatEdit"><span>'+label+', %</span>'+input+'</label>';
+   if(id==='bodyfat')return '<label class="line full fatEdit"><span>'+label+',&nbsp;%</span>'+input+'</label>';
    return '<label class="measure"><span class="caption">'+label+'</span><b>'+
       '<span class="digits"><span aria-hidden="true">'+(value===''?hint:f(value))+'</span>'+input+'</span>'+
       '<span class="suffix">'+unit+'</span></b></label>';
@@ -144,13 +150,15 @@ function render(){
  const ratio=n=>f(n.toFixed(2));
  let main='';
  if(s.settings){
- const choice=(what,arr)=>'<div class="choice">'+arr.map((v,i)=>'<button type="button" data-act="'+what+i+'" aria-pressed="'+(s[what]===i)+'" class="cursor-interaction">'+v+'</button>').join('')+'</div>';
-   main=heading(t('settings'),6)+'<div class="surface choices">'+
+   const choice=(what,labels,order=[0,1])=>'<div class="choice">'+order.map(i=>
+     '<button type="button" data-act="'+what+i+'" aria-pressed="'+(s[what]===i)+'" class="cursor-interaction">'+labels[i]+'</button>'
+   ).join('')+'</div>';
+   main='<section class="surface choices"><h2>'+t('settings')+'</h2>'+
      h(t('language'))+choice('lang',t('english'))+
      h(t('units'))+choice('units',t('systems'))+
-     h(t('appearance'))+choice('mode',t('auto_light'))+
-     h(t('button_sounds'))+choice('sound',t('off_on'))+
-     '<div class="version">FitFatTest · FFS 1.04</div></div>';
+     h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
+     h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
+     '<div class="version">FitFatTest · FFS 1.05</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -165,7 +173,8 @@ function render(){
      '<span class="row eyebrow">'+icon(0,18)+names[0]+'</span>'+
      btn('preset',s.sample?t('close_example'):t('example'),'example')+'</div>'+
      field('weight',wt)+'<div class="pair basics">'+sexControl+field('age',t('age'))+heightField+'</div></div></section>'+
-     card(t('measurements'),grid(field('chest',chest,cm)+field('hips',hips,cm)+field('abdomen',abdomen,cm)+field('waist',waist,cm)+field('neck',t('neck'),cm)+field('wrist',wrist,cm)),
+     card(t('measurements'),grid(field('chest',chest,cm)+field('waist',waist,cm)+field('hips',hips,cm)+
+        field('neck',t('neck'),cm)+field('abdomen',abdomen,cm)+field('wrist',wrist,cm)),
        '<div class="footnotes">'+t('measurement_notes').map(p).join('')+'</div>')+
      card(t('calculation_settings'),'<div class="plan">'+field('goal',dest)+field('activity',activity)+'</div>',
        '<p class="activityHint" aria-live="polite">'+activityHint()+'</p>'+
@@ -339,6 +348,11 @@ a.addEventListener('submit',event=>{
  s.attempted=false;s.open=[];go(1);
 });
 render();
+window.addEventListener('languagechange',()=>{
+ if(pref.languageOverride!=null)return;
+ const lang=preferredLanguage();
+ if(s.lang!==lang){s.lang=lang;render()}
+});
 a.addEventListener('click',e=>{
  const card=e.target.closest('[data-card]');
  if(card){
