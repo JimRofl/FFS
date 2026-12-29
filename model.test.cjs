@@ -1,8 +1,8 @@
 // Run with Node.js 18+ from the project root. No external dependencies.
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
-const {calculate, PRESET, assessment} = require('node:vm').runInNewContext(
-  readFileSync(__dirname + '/model.js', 'utf8') + '\n;({calculate, PRESET, assessment})'
+const {calculate, PRESET, assessment, canonicalValue, heightParts, limits} = require('node:vm').runInNewContext(
+  readFileSync(__dirname + '/model.js', 'utf8') + '\n;({calculate, PRESET, assessment, canonicalValue, heightParts, limits})'
 );
 const test = changes => calculate({...PRESET, ...changes});
 const sample = test({});
@@ -30,4 +30,14 @@ for (const age of [15,44]) for(const sex of ['male','female']){
  const rows = assessment(test({age,sex}),x=>x);
  assert.equal(rows.filter(row=>row.selected).length,1);
 }
+assert.equal(canonicalValue('weight',150,true),68.0388555);
+assert.equal(canonicalValue('height',66,true),167.64);
+assert.deepEqual([...heightParts(167.64)],[5,6]);
+assert.deepEqual([...heightParts(182.87)],[6,0]);
+assert.equal(canonicalValue('waist',30,true),76.2);
+assert.equal(canonicalValue('bodyfat',25,true),25);
+assert.equal(canonicalValue('weight','',true),'');
+assert.equal(canonicalValue('weight',limits('weight',true).min,true),25);
+assert.equal(canonicalValue('height',limits('height',true).max,true),250);
+assert.equal(test({height:167.64,weight:68.0388555,bodyfat:25}).lean,68.0388555*0.75);
 console.log('FFS calculations OK');

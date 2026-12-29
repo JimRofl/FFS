@@ -2,28 +2,56 @@
 const PRESET={age:44,sex:'male',height:185,weight:109,chest:117,hips:112,abdomen:108,waist:103,neck:42,wrist:20,activity:'1.375',goal:'lose',bodyfat:''};
 // min, max, placeholder, step
 const fields={
-  age:[13,100,'e_g_39',1],
-  height:[100,250,'e_g_170',1],
-  weight:[25,350,'e_g_75',0.1],
-  chest:[45,250,'e_g_94',0.1],
-  hips:[45,250,'e_g_98',0.1],
-  abdomen:[35,250,'e_g_86',0.1],
-  waist:[35,220,'e_g_82',0.1],
-  neck:[20,80,'e_g_35',0.1],
-  wrist:[10,35,'e_g_16',0.1],
-  bodyfat:[2,70,'hint_bodyfat',0.1]
+  age:[13,100,39,1],
+  height:[100,250,170,0.1],
+  weight:[25,350,75,0.1],
+  chest:[45,250,94,0.1],
+  hips:[45,250,98,0.1],
+  abdomen:[35,250,86,0.1],
+  waist:[35,220,82,0.1],
+  neck:[20,80,35,0.1],
+  wrist:[10,35,16,0.1],
+  bodyfat:[2,70,null,0.1]
 };
 const choices={
  sex:{male:'male_2',female:'female_2'},
  activity:{'1.2':'sedentary_1_20','1.375':'light_1_375','1.55':'moderate_1_55','1.725':'high_1_725','1.9':'very_high_1_90'},
  goal:{maintain:'maintain_weight',lose:'lose_weight',gain:'gain_weight'}
 };
+// Calculations and persisted measurements always use kg and cm.
+// Keep full precision when displaying or switching systems.
+const KG_PER_LB=0.45359237, CM_PER_IN=2.54, ML_PER_IMP_OZ=28.4130625;
+function inputScale(id,imperial){
+  if(!imperial || id==='bodyfat' || id==='age') return 1;
+  return id==='weight'?KG_PER_LB:CM_PER_IN;
+}
+function displayNumber(value){
+  return Number(value.toFixed(1));
+}
+function heightParts(cm){
+  if(cm==null||cm==='')return ['',''];
+  const tenths=Math.round(cm/CM_PER_IN*10);
+  return [Math.floor(tenths/120),(tenths%120)/10];
+}
+function limits(id,imperial){
+  const [min,max,,step]=fields[id],scale=inputScale(id,imperial);
+  return {min:displayNumber(min/scale),max:displayNumber(max/scale),step};
+}
+function canonicalValue(id,value,imperial){
+  if(value==='')return '';
+  const [min,max]=fields[id];
+  const bounds=limits(id,imperial);
+  // At a rounded display boundary retain the exact metric limit.
+  if(+value===bounds.min)return min;
+  if(+value===bounds.max)return max;
+  return Number((value*inputScale(id,imperial)).toFixed(9));
+}
 function valid(d){
  return d && Object.entries(choices).every(([key,options])=>Object.hasOwn(options,d[key]))
  && Object.entries(fields).every(([k,[min,max,,step]])=>{
    if(k==='bodyfat' && (d[k]===''||d[k]==null))return true;
    const x=Number(d[k]);
-   return x>=min && x<=max && Math.abs(x/step-Math.round(x/step))<1e-7;
+   return x>=min && x<=max && (!['age','bodyfat'].includes(k) || Math.abs(x/step-Math.round(x/step))<1e-7);
  });
 }
 function navyBF(sex,h,neck,hips,abdomen,waist){

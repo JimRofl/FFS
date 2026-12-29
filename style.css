@@ -31,7 +31,7 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .top{padding:15px calc(var(--pad) + 2px) 14px;gap:0}
 #ft-contour .ft-app .logo{width:142px;max-width:53%;color:light-dark(#3f3c39,#fcfffc);margin-right:auto}
 #ft-contour .ft-app .util{height:42px;width:40px;display:grid;place-items:center}
-#ft-contour .ft-app .util span{font-size:12px;font-weight:700;background:var(--sheet);border:1px solid var(--hair);padding:5px 8px;border-radius:11px}
+
 #ft-contour .ft-app .main{display:flex;flex-direction:column;gap:var(--g);padding:0 var(--pad) 18px}
 #ft-contour .ft-app .hero{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--forest);color:var(--snow);padding:0;isolation:isolate}
 #ft-contour .ft-app .mesh{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
@@ -62,7 +62,7 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .symbol{color:var(--green);display:grid;place-items:center;background:var(--wash);border-radius:13px;flex:none;width:39px;height:39px}
 #ft-contour .ft-app .listing{padding-block:4px}
 #ft-contour .ft-app .xtitle{margin:4px 3px 3px}
-#ft-contour .ft-app .cta{width:100%;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:700;background:var(--ink);color:var(--sheet);min-height:49px;margin-top:auto}
+#ft-contour .ft-app .cta{width:100%;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:700;background:var(--forest);color:var(--snow);min-height:49px;margin-top:auto}
 #ft-contour .ft-app .delta{display:inline-flex;align-items:center;gap:6px;background:var(--wash);color:var(--green);font-weight:700;font-size:14px;border-radius:14px;padding:7px 13px}
 #ft-contour .ft-app .choice{display:flex;gap:5px;background:var(--bg);border-radius:14px;padding:4px}
 #ft-contour .ft-app .choice button{flex:1;text-align:center;border-radius:11px;padding:11px 5px;font-weight:600;font-size:14px}
@@ -171,10 +171,10 @@ button,select{cursor:pointer}
 #ft-contour .ft-app input::placeholder,#ft-contour .ft-app select:invalid{color:var(--dim);font-weight:400;opacity:.82}
 #ft-contour .ft-app .hero input::placeholder,#ft-contour .ft-app .hero select:invalid{color:#cce2d7}
 #ft-contour .ft-app .full,#ft-contour .ft-app .main>.cta{grid-column:1/-1}
-#ft-contour .ft-app .entry .lead{padding-top:18px}
-#ft-contour .ft-app .entry .fieldGrid{margin-top:17px}
-#ft-contour .ft-app .entry .example{font-weight:600;font-size:14px;min-height:34px;border-radius:20px;padding:5px 14px;background:#ffffff1c;color:var(--lime)}
-#ft-contour .ft-app .entry h2{font-size:23px}
+#ft-contour .ft-app .entry .lead{padding-top:14px}
+
+#ft-contour .ft-app .entry .example{font-weight:600;font-size:14px;min-height:34px;border-radius:20px;padding:5px 14px;background:#1a5545;color:var(--lime)}
+
 #ft-contour .ft-app .info .match{background:var(--wash);color:var(--green);border-radius:12px}
 #ft-contour .ft-app .hero .info .match{background:#ffffff1c;color:var(--lime)}
 #ft-contour .ft-app .reference{padding:7px 9px;margin-block:2px}
@@ -190,9 +190,9 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .matrix{overflow-wrap:anywhere}
 #ft-contour .ft-app .info{overflow-wrap:anywhere}
 @media(max-width:365px){
- #ft-contour .ft-app .entry select{font-size:16px}
+
  #ft-contour .ft-app .fieldGrid{gap:12px 8px}
- #ft-contour .ft-app .plan label{grid-column:1/-1}
+
  #ft-contour .ft-app .hero .big{font-size:46px}
  #ft-contour .ft-app .hero .big small{font-size:16px}
 }
@@ -207,11 +207,67 @@ button,select{cursor:pointer}
  #ft-contour .ft-app .lead .mesh{width:65%;height:100%;left:auto}
  #ft-contour .ft-app .main>.cta{width:min(420px,100%);justify-self:center}
  #ft-contour .ft-app .surface{padding-inline:24px}
- #ft-contour .ft-app .main:not(:has(.reveal.on))>.surface:not(.empty){align-self:stretch}
+ #ft-contour .ft-app main.main:not(:has(.reveal.on))>.surface:not(.empty){align-self:stretch}
  #ft-contour .ft-app .main:not(:has(.reveal.on)) .bodySplit{min-height:115px}
  #ft-contour .ft-app .dock{padding-inline:var(--pad)}
  #ft-contour .ft-app .dock button{font-size:13px}
- #ft-contour .ft-app .main>.entry .fieldGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
- #ft-contour .ft-app .plan label{grid-column:1/-1}
+
  #ft-contour .ft-app .main.settings{width:100%;max-width:560px;align-self:center}
+}
+#ft-contour .ft-app .entryTitle{min-height:52px}
+#ft-contour .ft-app .entry .example{background:#205746}
+#ft-contour .ft-app .entry :is(input,button){font-variant-numeric:tabular-nums}
+#ft-contour .ft-app .weightInput{display:block;width:fit-content;color:#cce2d7;font-size:14px}
+#ft-contour .ft-app .weightLine{display:flex;align-items:baseline;gap:7px;color:white;cursor:text;margin-bottom:16px}
+#ft-contour .ft-app input[type=number]{appearance:textfield;-moz-appearance:textfield}
+#ft-contour .ft-app input::-webkit-inner-spin-button,#ft-contour .ft-app input::-webkit-outer-spin-button{appearance:none;margin:0}
+#ft-contour .ft-app .weightLine #weight{font-size:60px;letter-spacing:-2px;line-height:1.1;font-weight:700;width:4.8ch;field-sizing:content;min-width:1.4ch;max-width:5.3ch;display:inline-block;padding:0;border:0;margin:0;background:transparent;color:white;border-radius:6px}
+@supports (field-sizing:content){
+ #ft-contour .ft-app .weightLine #weight{width:auto}
+}
+#ft-contour .ft-app .weightLine #weight::placeholder{font-weight:700}
+#ft-contour .ft-app .weightLine b{font-size:22px}
+#ft-contour .ft-app .basics{border-top:1px solid #ffffff35;padding-top:14px;display:grid;grid-template-columns:1.31fr .83fr 1.12fr;gap:10px}
+#ft-contour .ft-app .basics>*,#ft-contour .ft-app .basics label{font-size:14px;font-weight:600;min-width:0;color:#d0e5dc}
+#ft-contour .ft-app .basics input{padding-inline:6px;text-align:center;min-height:44px}
+#ft-contour .ft-app .basics .sexToggle{border-radius:24px;margin-top:5px;display:flex;align-items:center;justify-content:space-between;gap:4px;background:#c3f9c8;color:#073e32;height:44px;width:100%;padding:0 8px}
+#ft-contour .ft-app .sexToggle span{flex:1;text-align:center;font-size:14px;font-weight:700}
+#ft-contour .ft-app .sexToggle i{background:var(--forest);width:18px;height:18px;flex-shrink:0;border-radius:50%}
+#ft-contour .ft-app .sexToggle[aria-pressed=false] i{order:-1}
+#ft-contour .ft-app .stature>div{display:grid;grid-template-columns:1fr 1.25fr;gap:4px}
+#ft-contour .ft-app .stature input{padding-inline:1px}
+#ft-contour .ft-app .plan{display:grid;gap:13px;margin-top:8px}
+#ft-contour .ft-app .info .activityHint{margin:0 0 16px;font-size:14px}
+#ft-contour .ft-app .activityHint:empty{display:none}
+#ft-contour .ft-app .footnotes p{margin-top:0;font-size:13px}
+#ft-contour .ft-app .footnotes p+p{margin-top:9px}
+#ft-contour .ft-app .info .full+p{font-size:13px}
+#ft-contour .ft-app .entry .lead .mesh{opacity:.63}
+#ft-contour .ft-app .entry:has(.stature) .basics{grid-template-columns:1.3fr .78fr 1.36fr}
+@container(max-width:385px){
+ #ft-contour .ft-app .basics{gap:6px}
+ #ft-contour .ft-app .stature>span{font-size:12px}
+ #ft-contour .ft-app .basics .sexToggle{padding-inline:5px;gap:2px}
+ #ft-contour .ft-app .sexToggle i{width:13px;height:13px}
+ #ft-contour .ft-app .sexToggle span{font-size:13px}
+ #ft-contour .ft-app .weightLine #weight{font-size:52px}
+}
+@container(max-width:350px){
+ #ft-contour .ft-app .entry:has(.stature) .basics{grid-template-columns:1.25fr .66fr 1.41fr}
+ #ft-contour .ft-app .basics>*,#ft-contour .ft-app .basics label{font-size:12px}
+ #ft-contour .ft-app .sexToggle span{font-size:12px}
+ #ft-contour .ft-app .stature>span{font-size:11px}
+ #ft-contour .ft-app .choice button{font-size:13px}
+}
+@media(min-width:760px){
+ #ft-contour .ft-app .entry .basics,#ft-contour .ft-app .entry:has(.stature) .basics{grid-template-columns:repeat(3, minmax(0, 1fr));gap:24px}
+ #ft-contour .ft-app .entry .basics .sexToggle{padding-inline:15px;font-size:16px}
+ #ft-contour .ft-app .entry .weightLine #weight{font-size:72px}
+}
+@media(min-width:760px) and (max-height:890px){
+ #ft-contour .ft-app .top{padding-block:13px}
+ #ft-contour .ft-app form.main{gap:14px}
+ #ft-contour .ft-app .entry .lead{padding-block:10px 18px}
+ #ft-contour .ft-app .entry .weightLine #weight{font-size:60px}
+ #ft-contour .ft-app .entryTitle{min-height:44px}
 }

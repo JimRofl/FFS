@@ -20,7 +20,7 @@ window.PHRASES = {
   },
   "my_data_body_shape": {
     "ru": [
-      "Мои данные",
+      "Данные",
       "Форма тела",
       "Оценка тела",
       "Состав тела",
@@ -28,7 +28,7 @@ window.PHRASES = {
       "Итог"
     ],
     "en": [
-      "My data",
+      "Data",
       "Body shape",
       "Body assessment",
       "Body composition",
@@ -56,16 +56,6 @@ window.PHRASES = {
       "Auto",
       "Light",
       "Dark"
-    ]
-  },
-  "one_at_a_time_multiple": {
-    "ru": [
-      "По одной",
-      "Несколько"
-    ],
-    "en": [
-      "One at a time",
-      "Multiple"
     ]
   },
   "off_on": {
@@ -109,14 +99,6 @@ window.PHRASES = {
   "use_sample_data": {
     "ru": "Подставить пример",
     "en": "Use sample data"
-  },
-  "en": {
-    "ru": "RU",
-    "en": "EN"
-  },
-  "switch_to_russian": {
-    "ru": "Переключить на английский",
-    "en": "Switch to Russian"
   },
   "close_3": {
     "ru": "Закрыть",
@@ -246,13 +228,9 @@ window.PHRASES = {
     "ru": "Оформление",
     "en": "Appearance"
   },
-  "open_cards": {
-    "ru": "Раскрывать карточки",
-    "en": "Open cards"
-  },
   "button_sounds": {
-    "ru": "Звук кнопок",
-    "en": "Button sounds"
+    "ru": "Звуки",
+    "en": "Sounds"
   },
   "done": {
     "ru": "Готово",
@@ -282,13 +260,9 @@ window.PHRASES = {
     "ru": "Шея",
     "en": "Neck"
   },
-  "measure_your_waist_for_whr_and_whtr_us_navy_u": {
-    "ru": "Для WHR и WHtR измерьте талию. Для мужской формулы US Navy нужен обхват живота на уровне пупка. Для женской используются талия и бёдра.",
-    "en": "Measure your waist for WHR and WHtR. US Navy uses the abdomen at the navel for men and the waist and hips for women."
-  },
   "calculation_settings": {
-    "ru": "Параметры расчёта",
-    "en": "Calculation settings"
+    "ru": "Дополнительно",
+    "en": "Additional details"
   },
   "body_fat_is_optional_if_you_enter_it_it_takes": {
     "ru": "Процент жира можно пропустить. Если вы его знаете, введённое значение заменит оценку по обхватам.",
@@ -690,49 +664,9 @@ window.PHRASES = {
     "ru": "если знаете",
     "en": "if known"
   },
-  "e_g_16": {
-    "ru": "например, 16",
-    "en": "e.g. 16"
-  },
-  "e_g_35": {
-    "ru": "например, 35",
-    "en": "e.g. 35"
-  },
-  "e_g_82": {
-    "ru": "например, 82",
-    "en": "e.g. 82"
-  },
-  "e_g_86": {
-    "ru": "например, 86",
-    "en": "e.g. 86"
-  },
-  "e_g_98": {
-    "ru": "например, 98",
-    "en": "e.g. 98"
-  },
-  "e_g_94": {
-    "ru": "например, 94",
-    "en": "e.g. 94"
-  },
-  "e_g_75": {
-    "ru": "например, 75",
-    "en": "e.g. 75"
-  },
-  "e_g_170": {
-    "ru": "например, 170",
-    "en": "e.g. 170"
-  },
-  "e_g_39": {
-    "ru": "например, 39",
-    "en": "e.g. 39"
-  },
   "sex": {
     "ru": "Пол ",
     "en": "Sex "
-  },
-  "hint_sex": {
-    "ru": "выберите пол",
-    "en": "select sex"
   },
   "male_2": {
     "ru": "Мужской",
@@ -751,24 +685,24 @@ window.PHRASES = {
     "en": "select an option"
   },
   "sedentary_1_20": {
-    "ru": "Малоактивная (1,20)",
-    "en": "Sedentary (1.20)"
+    "ru": "Малоактивная",
+    "en": "Sedentary"
   },
   "light_1_375": {
-    "ru": "Лёгкая (1,375)",
-    "en": "Light (1.375)"
+    "ru": "Лёгкая",
+    "en": "Light"
   },
   "moderate_1_55": {
-    "ru": "Умеренная (1,55)",
-    "en": "Moderate (1.55)"
+    "ru": "Умеренная",
+    "en": "Moderate"
   },
   "high_1_725": {
-    "ru": "Высокая (1,725)",
-    "en": "High (1.725)"
+    "ru": "Высокая",
+    "en": "High"
   },
   "very_high_1_90": {
-    "ru": "Очень высокая (1,90)",
-    "en": "Very high (1.90)"
+    "ru": "Очень высокая",
+    "en": "Very high"
   },
   "goal": {
     "ru": "Цель",
@@ -861,5 +795,77 @@ window.PHRASES = {
   "range_0_42_0_53": {
     "ru": "0,42–0,53",
     "en": "0.42–0.53"
+  },
+  "units": {
+    "ru": "Система измерения",
+    "en": "Measurement system"
+  },
+  "systems": {
+    "ru": [
+      "Метрическая",
+      "Имперская"
+    ],
+    "en": [
+      "Metric",
+      "Imperial"
+    ]
+  },
+  "lb": {
+    "ru": "lb",
+    "en": "lb"
+  },
+  "inch": {
+    "ru": "дюйм",
+    "en": "in"
+  },
+  "ft": {
+    "ru": "фут",
+    "en": "ft"
+  },
+  "fl_oz": {
+    "ru": " имп. жидк. унц.",
+    "en": " imp fl oz"
+  },
+  "measurement_notes": {
+    "ru": [
+      "Живот измеряется в самом широком месте.",
+      "Талия измеряется в самом узком месте.",
+      "Шея измеряется у основания.",
+      "Запястье измеряется на неактивной руке в самом узком месте."
+    ],
+    "en": [
+      "Measure your abdomen at its widest point.",
+      "Measure your waist at its narrowest point.",
+      "Measure your neck at its base.",
+      "Measure your non-dominant wrist at its narrowest point."
+    ]
+  },
+  "sedentary_1_20_info": {
+    "ru": "Преимущественно сидячая работа, мало ходьбы и почти нет тренировок.",
+    "en": "Mostly seated work, little walking and hardly any exercise."
+  },
+  "light_1_375_info": {
+    "ru": "Регулярные прогулки или лёгкие тренировки 1–3 раза в неделю.",
+    "en": "Regular walks or light workouts 1–3 times a week."
+  },
+  "moderate_1_55_info": {
+    "ru": "Много движения в течение дня или тренировки 3–5 раз в неделю.",
+    "en": "An active day or workouts 3–5 times a week."
+  },
+  "high_1_725_info": {
+    "ru": "Физическая работа или интенсивные тренировки 6–7 раз в неделю.",
+    "en": "Physical work or intense workouts 6–7 times a week."
+  },
+  "very_high_1_90_info": {
+    "ru": "Тяжёлая физическая работа или несколько интенсивных тренировок в день.",
+    "en": "Heavy physical labour or multiple intense training sessions each day."
+  },
+  "height_limit": {
+    "ru": "Рост должен быть от 3′ 3,4″ до 8′ 2,4″.",
+    "en": "Height must be between 3′ 3.4″ and 8′ 2.4″."
+  },
+  "example_number": {
+    "ru": "например, ",
+    "en": "e.g. "
   }
 };
