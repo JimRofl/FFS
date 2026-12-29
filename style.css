@@ -13,10 +13,17 @@ button,select{cursor:pointer}
  --bg:light-dark(#f3f6f4,#101916);--sheet:light-dark(#fff,#1a2723);--ink:light-dark(#182b25,#edf6ef);--dim:light-dark(#60716b,#9eb6ad);--hair:light-dark(#e5ebe7,#30403a);
  --green:light-dark(#008653,#51daa4);--logo:light-dark(#01a669,#46d697);--wash:light-dark(#dff6ea,#163d2e);--honey:light-dark(#f1b969,#f4bd77);--aqua:light-dark(#64acc5,#81cde1);
  --forest:light-dark(#073e32,#0a493b);--lime:light-dark(#c3f9c8,#bdfbc7);--snow:light-dark(#fff,#f5fff9);
+ --tone:var(--forest);--lead-height:264px;
  --radius:30px; --pad:18px;--g:14px;
  width:min(100%,540px);box-sizing:border-box;min-width:0;background:var(--bg);color:var(--ink);box-shadow:0 14px 36px -16px #08291f30,0 2px 6px #153c2908;
  font:400 15px/1.3 FTSN,system-ui,sans-serif;letter-spacing:-.18px;text-align:left;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;
 }
+/* Section colours are shared by the lead, contour artwork and next action. */
+#ft-contour .ft-app[data-tab="1"]{--tone:light-dark(#194967,#1e5272);--lime:#bdeaff}
+#ft-contour .ft-app[data-tab="2"]{--tone:light-dark(#394074,#424980);--lime:#d4d7ff}
+#ft-contour .ft-app[data-tab="3"]{--tone:light-dark(#633d62,#70486c);--lime:#ffd5ed}
+#ft-contour .ft-app[data-tab="4"]{--tone:light-dark(#784331,#844b37);--lime:#ffdfb6}
+#ft-contour .ft-app[data-tab="5"]{--tone:light-dark(#0e5157,#145d63);--lime:#b5f6e9}
 #ft-contour .ft-app *{box-sizing:border-box}
 #ft-contour .ft-app button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:inherit;-webkit-tap-highlight-color:transparent;transition:opacity .16s,transform .16s}
 #ft-contour .ft-app button:hover{opacity:.81}
@@ -33,14 +40,14 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .util{height:42px;width:40px;display:grid;place-items:center}
 
 #ft-contour .ft-app .main{display:flex;flex-direction:column;gap:var(--g);padding:0 var(--pad) 18px}
-#ft-contour .ft-app .hero{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--forest);color:var(--snow);padding:0;isolation:isolate}
+#ft-contour .ft-app .hero{position:relative;overflow:hidden;border-radius:var(--radius);background:var(--tone);color:var(--snow);padding:0;isolation:isolate}
 #ft-contour .ft-app .mesh{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #ft-contour .ft-app .hero .eyebrow{color:var(--lime);font-weight:600;font-size:15px}
 #ft-contour .ft-app .big{display:flex;align-items:baseline;font-size:65px;line-height:1.07;letter-spacing:-3.6px;font-weight:700;margin:10px 0 20px;gap:8px}
 #ft-contour .ft-app .big small{font-size:24px;letter-spacing:-.7px;font-weight:600}
 #ft-contour .ft-app .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:15px;border-top:1px solid #ffffff35}
 #ft-contour .ft-app .pair>div+div{border-left:1px solid #ffffff35;padding-left:21px}
-#ft-contour .ft-app .pair span{font-size:13px;color:#d0e5dc;display:block;margin-bottom:2px}
+#ft-contour .ft-app .pair span{font-size:13px;color:color-mix(in srgb,var(--lime),white 40%);display:block;margin-bottom:2px}
 #ft-contour .ft-app .pair b{font-size:20px;line-height:1.15;letter-spacing:-.5px;display:flex;align-items:center;gap:4px}
 #ft-contour .ft-app .pair div+div b{color:var(--lime)}
 #ft-contour .ft-app .surface{background:var(--sheet);border-radius:var(--radius);padding:0 20px;display:block;width:100%;min-width:0}
@@ -62,7 +69,7 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .symbol{color:var(--green);display:grid;place-items:center;background:var(--wash);border-radius:13px;flex:none;width:39px;height:39px}
 #ft-contour .ft-app .listing{padding-block:4px}
 #ft-contour .ft-app .xtitle{margin:4px 3px 3px}
-#ft-contour .ft-app .cta{width:100%;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:700;background:var(--forest);color:var(--snow);min-height:49px;margin-top:auto}
+#ft-contour .ft-app .cta{width:100%;border-radius:15px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;font-weight:700;background:var(--tone);color:var(--snow);min-height:49px;margin-top:auto}
 #ft-contour .ft-app .delta{display:inline-flex;align-items:center;gap:6px;background:var(--wash);color:var(--green);font-weight:700;font-size:14px;border-radius:14px;padding:7px 13px}
 #ft-contour .ft-app .choice{display:flex;gap:5px;background:var(--bg);border-radius:14px;padding:4px}
 #ft-contour .ft-app .choice button{flex:1;text-align:center;border-radius:11px;padding:11px 5px;font-weight:600;font-size:14px}
@@ -82,8 +89,8 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .dock{margin-top:auto}
 #ft-contour .ft-app .top{padding-block:17px}
 #ft-contour .ft-app .surface{box-shadow:0 1px 2px #102c2210}
-#ft-contour .ft-app .lead{position:relative;isolation:isolate;padding:14px 22px 20px;overflow:hidden}
-#ft-contour .ft-app .lead .mesh{height:222px;opacity:var(--line-tone,1)}
+#ft-contour .ft-app .lead{position:relative;isolation:isolate;padding:14px 22px 20px;overflow:hidden;min-height:var(--lead-height);display:grid;grid-template-rows:auto 1fr auto;align-items:center}
+#ft-contour .ft-app .lead .mesh{height:100%;opacity:var(--line-tone,1)}
 #ft-contour .ft-app .surface .short{padding-bottom:19px}
 #ft-contour .ft-app .surface .switch{padding-top:12px}
 #ft-contour .ft-app .switch{width:100%;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:18px;font-weight:700;line-height:1.18;letter-spacing:-.45px;min-height:44px}
@@ -92,21 +99,21 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .hero .indicator{background:#ffffff21;color:var(--snow);backdrop-filter:blur(7px)}
 #ft-contour .ft-app .switch[aria-expanded=true] .indicator svg{transform:rotate(90deg)}
 #ft-contour .ft-app .surface .switch[aria-expanded=true] .indicator{background:var(--wash);color:var(--green)}
-#ft-contour .ft-app .big{margin:3px 0 20px;font-size:64px}
+#ft-contour .ft-app .big{margin:0 0 10px;font-size:64px}
 #ft-contour .ft-app .big small{font-size:22px;font-weight:400}
 #ft-contour .ft-app .reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows .29s cubic-bezier(.2,.65,.23,1),opacity .2s;opacity:0}
 #ft-contour .ft-app .reveal>div{min-height:0;overflow:hidden}
 #ft-contour .ft-app .reveal.on{grid-template-rows:1fr;opacity:1}
 #ft-contour .ft-app .info{border-top:1px solid var(--hair);padding:16px 0 19px;font-size:14px;line-height:1.44}
-#ft-contour .ft-app .hero .info{border-color:#ffffff31;margin:0 22px;color:#e2f3eb}
+#ft-contour .ft-app .hero .info{border-color:#ffffff31;margin:0 22px;color:#fffffff0}
 #ft-contour .ft-app .info h3{font-size:15px;margin:0 0 9px;letter-spacing:-.2px}
 #ft-contour .ft-app .info p{margin-top:10px;font-size:14px;line-height:1.46;color:var(--dim)}
-#ft-contour .ft-app .hero .info p{color:#d6ece2}
+#ft-contour .ft-app .hero .info p{color:#fffe}
 #ft-contour .ft-app .hero .info h3{color:var(--lime)}
 #ft-contour .ft-app .line{display:flex;align-items:baseline;justify-content:space-between;column-gap:12px;padding-block:6px}
 #ft-contour .ft-app .line b{text-align:right;flex-shrink:0;max-width:62%;font-variant-numeric:tabular-nums}
 #ft-contour .ft-app .line>span{color:var(--dim)}
-#ft-contour .ft-app .hero .line>span{color:#c7e6d7}
+#ft-contour .ft-app .hero .line>span{color:var(--lime)}
 #ft-contour .ft-app .matrix{display:grid;grid-template-columns:1.4fr 1fr 1fr;align-items:center;gap:10px 6px;font-variant-numeric:tabular-nums;font-size:14px}
 #ft-contour .ft-app .matrix :is(b,span):not(:nth-child(3n+1)){text-align:right}
 #ft-contour .ft-app .matrix b:nth-child(3n){color:var(--green)}
@@ -171,7 +178,6 @@ button,select{cursor:pointer}
 #ft-contour .ft-app input::placeholder,#ft-contour .ft-app select:invalid{color:var(--dim);font-weight:400;opacity:.82}
 #ft-contour .ft-app .hero input::placeholder,#ft-contour .ft-app .hero select:invalid{color:#cce2d7}
 #ft-contour .ft-app .full,#ft-contour .ft-app .main>.cta{grid-column:1/-1}
-#ft-contour .ft-app .entry .lead{padding-top:14px}
 
 #ft-contour .ft-app .entry .example{font-weight:600;font-size:14px;min-height:34px;border-radius:20px;padding:5px 14px;background:#1a5545;color:var(--lime)}
 
@@ -201,7 +207,7 @@ button,select{cursor:pointer}
  #ft-contour .ft-app .top{padding-block:25px}
  #ft-contour .ft-app .main:not(.settings){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px}
  #ft-contour .ft-app .main>.hero{grid-column:1/-1}
- #ft-contour .ft-app .lead{padding:22px 30px 28px}
+ #ft-contour .ft-app .lead{padding:14px 30px 20px}
  #ft-contour .ft-app .hero .info{margin-inline:30px}
  #ft-contour .ft-app .hero .big{font-size:76px}
  #ft-contour .ft-app .lead .mesh{width:65%;height:100%;left:auto}
@@ -218,10 +224,10 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .entry .example{background:#205746}
 #ft-contour .ft-app .entry :is(input,button){font-variant-numeric:tabular-nums}
 #ft-contour .ft-app .weightInput{display:block;width:fit-content;color:#cce2d7;font-size:14px}
-#ft-contour .ft-app .weightLine{display:flex;align-items:baseline;gap:7px;color:white;cursor:text;margin-bottom:16px}
+#ft-contour .ft-app .weightLine{display:flex;align-items:baseline;gap:7px;color:white;cursor:text;margin-bottom:10px}
 #ft-contour .ft-app input[type=number]{appearance:textfield;-moz-appearance:textfield}
 #ft-contour .ft-app input::-webkit-inner-spin-button,#ft-contour .ft-app input::-webkit-outer-spin-button{appearance:none;margin:0}
-#ft-contour .ft-app .weightLine #weight{font-size:60px;letter-spacing:-2px;line-height:1.1;font-weight:700;width:4.8ch;field-sizing:content;min-width:1.4ch;max-width:5.3ch;display:inline-block;padding:0;border:0;margin:0;background:transparent;color:white;border-radius:6px}
+#ft-contour .ft-app .weightLine #weight{font-size:60px;letter-spacing:-2px;min-height:0;height:1.12em;line-height:1.1;font-weight:700;width:4.8ch;field-sizing:content;min-width:1.4ch;max-width:5.3ch;display:inline-block;padding:0;border:0;margin:0;background:transparent;color:white;border-radius:6px}
 @supports (field-sizing:content){
  #ft-contour .ft-app .weightLine #weight{width:auto}
 }
@@ -237,11 +243,13 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .stature>div{display:grid;grid-template-columns:1fr 1.25fr;gap:4px}
 #ft-contour .ft-app .stature input{padding-inline:1px}
 #ft-contour .ft-app .plan{display:grid;gap:13px;margin-top:8px}
-#ft-contour .ft-app .info .activityHint{margin:0 0 16px;font-size:14px}
+#ft-contour .ft-app .info:has(.activityHint){border:0;padding-top:0}
+#ft-contour .ft-app .info .activityHint{margin:0 0 12px;font-size:14px}
+#ft-contour .ft-app .activityHint+.full{border-top:1px solid var(--hair);padding-top:12px}
 #ft-contour .ft-app .activityHint:empty{display:none}
 #ft-contour .ft-app .footnotes p{margin-top:0;font-size:13px}
 #ft-contour .ft-app .footnotes p+p{margin-top:9px}
-#ft-contour .ft-app .info .full+p{font-size:13px}
+
 #ft-contour .ft-app .entry .lead .mesh{opacity:.63}
 #ft-contour .ft-app .entry:has(.stature) .basics{grid-template-columns:1.3fr .78fr 1.36fr}
 @container(max-width:385px){
@@ -262,12 +270,75 @@ button,select{cursor:pointer}
 @media(min-width:760px){
  #ft-contour .ft-app .entry .basics,#ft-contour .ft-app .entry:has(.stature) .basics{grid-template-columns:repeat(3, minmax(0, 1fr));gap:24px}
  #ft-contour .ft-app .entry .basics .sexToggle{padding-inline:15px;font-size:16px}
- #ft-contour .ft-app .entry .weightLine #weight{font-size:72px}
+ #ft-contour .ft-app .entry .weightLine #weight{font-size:60px}
 }
 @media(min-width:760px) and (max-height:890px){
  #ft-contour .ft-app .top{padding-block:13px}
  #ft-contour .ft-app form.main{gap:14px}
- #ft-contour .ft-app .entry .lead{padding-block:10px 18px}
+ #ft-contour .ft-app .lead{padding-block:10px 18px}
  #ft-contour .ft-app .entry .weightLine #weight{font-size:60px}
  #ft-contour .ft-app .entryTitle{min-height:44px}
+}
+#ft-contour .ft-app .pending{grid-template-rows:44px 1fr}
+#ft-contour .ft-app .pending p{font-size:18px;max-width:33ch;font-weight:600}
+#ft-contour .ft-app form .surface .short{padding-bottom:14px}
+#ft-contour .ft-app form .surface .switch{padding-top:0;min-height:46px}
+#ft-contour .ft-app form .fieldGrid{gap:9px 12px}
+#ft-contour .ft-app form .surface :is(input,select){min-height:40px;padding-block:6px;margin-top:3px}
+#ft-contour .ft-app .plan{gap:10px;margin-top:0}
+#ft-contour .ft-app form.attempted :required:invalid,
+#ft-contour .ft-app form #age:user-invalid{
+ background-color:light-dark(#fff0ef,#45292a);border-color:light-dark(#de8b84,#e49b95);
+ box-shadow:inset 0 0 0 1px #c74b4422;
+}
+#ft-contour .ft-app form.attempted .entry :required:invalid,
+#ft-contour .ft-app form.attempted .entry #weight:invalid,
+#ft-contour .ft-app form .entry #age:user-invalid{
+ background-color:#e7656552;border-color:#ffaea6;box-shadow:0 0 0 1px #ffaea6;
+}
+#ft-contour .ft-app form.attempted .entry :invalid::placeholder{color:#ffe2dc}
+#ft-contour .ft-app form.attempted .weightLine #weight:invalid{outline-offset:1px;box-shadow:0 0 0 2px #e7656552}
+#ft-contour .ft-app form.attempted :invalid:focus-visible{outline-color:#ffada3}
+
+/* One responsive height for all six leads. Details expand below this area.
+   Scale spacing to the available phone height, keeping a readable minimum. */
+@media(max-width:759px){
+ #ft-contour .ft-app{
+   --space:clamp(0px,calc((100svh - env(safe-area-inset-bottom) - 665px) / 18),12px);
+   --lead-height:calc(172px + 6 * var(--space));
+   --control:calc(34px + .55 * var(--space));
+   --caption:calc(15px + .18 * var(--space));
+   --gap:calc(6px + .45 * var(--space));
+ }
+ #ft-contour .ft-app .top{padding-block:calc(2px + .6 * var(--space))}
+ #ft-contour .ft-app .lead{padding-block:calc(4px + .65 * var(--space)) calc(10px + .55 * var(--space))}
+ #ft-contour .ft-app .hero .switch,#ft-contour .ft-app .entryTitle{min-height:calc(36px + .9 * var(--space))}
+ #ft-contour .ft-app .hero .big{margin:0 0 var(--gap);font-size:min(15.5vw,calc(46px + 1.8 * var(--space)))}
+ #ft-contour .ft-app .hero .big small{font-size:clamp(16px,5vw,22px)}
+ #ft-contour .ft-app .weightInput{font-size:13px;line-height:16px}
+ #ft-contour .ft-app .weightLine{margin-bottom:2px}
+ #ft-contour .ft-app .entry .weightLine #weight{font-size:calc(36px + 1.9 * var(--space))}
+ #ft-contour .ft-app .weightLine b{font-size:18px}
+ #ft-contour .ft-app .basics,#ft-contour .ft-app .pair{padding-top:calc(6px + .5 * var(--space))}
+ #ft-contour .ft-app .basics>*{line-height:var(--caption)}
+ #ft-contour .ft-app .basics input,#ft-contour .ft-app .basics .sexToggle{
+   height:var(--control);min-height:var(--control);margin-top:3px;padding-block:0
+ }
+ #ft-contour .ft-app form.main{gap:var(--gap);padding-bottom:var(--gap)}
+ #ft-contour .ft-app form .surface .short{padding-bottom:calc(8px + .5 * var(--space))}
+ #ft-contour .ft-app form .surface .switch{min-height:calc(37px + .8 * var(--space));font-size:17px}
+ #ft-contour .ft-app form .surface label{line-height:var(--caption);font-size:13px}
+ #ft-contour .ft-app form .surface :is(input,select){height:var(--control);min-height:var(--control);padding-block:0;margin-top:2px;border-radius:11px}
+ #ft-contour .ft-app form .fieldGrid{gap:calc(4px + .35 * var(--space)) 10px}
+ #ft-contour .ft-app .plan{gap:calc(4px + .4 * var(--space))}
+ #ft-contour .ft-app .plan label{display:grid;grid-template-columns:30% minmax(0,1fr);gap:5px;align-items:center}
+ #ft-contour .ft-app form .plan select{margin:0}
+ #ft-contour .ft-app form .cta{margin:0;min-height:calc(40px + .7 * var(--space))}
+ #ft-contour .ft-app .dock{padding-top:calc(3px + .4 * var(--space));padding-bottom:calc(3px + .4 * var(--space) + env(safe-area-inset-bottom))}
+ #ft-contour .ft-app .dock button{gap:2px}
+ #ft-contour .ft-app .dock span{height:calc(27px + .3 * var(--space))}
+}
+@media(max-height:755px) and (max-width:759px){
+ #ft-contour .ft-app .hero,#ft-contour .ft-app .surface{border-radius:22px}
+ #ft-contour .ft-app .surface .switch .indicator{width:26px;height:26px}
 }

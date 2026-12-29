@@ -232,10 +232,6 @@ window.PHRASES = {
     "ru": "Звуки",
     "en": "Sounds"
   },
-  "done": {
-    "ru": "Готово",
-    "en": "Done"
-  },
   "example": {
     "ru": "Пример",
     "en": "Example"
@@ -263,10 +259,6 @@ window.PHRASES = {
   "calculation_settings": {
     "ru": "Дополнительно",
     "en": "Additional details"
-  },
-  "body_fat_is_optional_if_you_enter_it_it_takes": {
-    "ru": "Процент жира можно пропустить. Если вы его знаете, введённое значение заменит оценку по обхватам.",
-    "en": "Body fat is optional. If you enter it, it takes priority over the tape estimate."
   },
   "measurements_stay_in_this_browser_sample_calc": {
     "ru": "Замеры хранятся только в этом браузере. Расчёты на примере не заменят ваши сохранённые данные.",
@@ -867,5 +859,9 @@ window.PHRASES = {
   "example_number": {
     "ru": "например, ",
     "en": "e.g. "
+  },
+  "age_minimum": {
+    "ru": "Укажите возраст от 20 лет.",
+    "en": "Enter an age of 20 or older."
   }
 };

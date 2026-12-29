@@ -16,8 +16,12 @@ assert.notEqual(test({abdomen:100}).bf, sample.bf);
 assert.equal(test({sex:'female',abdomen:90}).bf, test({sex:'female'}).bf);
 assert.notEqual(test({sex:'female',waist:92}).bf, test({sex:'female'}).bf);
 assert.equal(test({weight:70,bodyfat:25}).lean,52.5);
-assert.equal(test({age:17,bodyfat:25}).calories,null);
-assert.equal(test({age:19}).bf,null);
+assert.equal(test({age:17,bodyfat:25}),null);
+assert.equal(test({age:19}),null);
+assert.equal(test({age:19,bodyfat:21}),null);
+assert.equal(test({age:20}).age,20);
+assert.equal(test({age:20.5}),null);
+assert.equal(limits('age',true).min,20);
 assert.equal(test({age:80,bodyfat:23}).summary,null);
 assert.equal(test({bodyfat:18}).summary.status,'healthy');
 assert.equal(test({bodyfat:21.9}).summary.status,'healthy');
@@ -26,7 +30,7 @@ assert.equal(test({bodyfat:17.9}).summary.status,'below');
 assert.equal(test({bodyfat:0}),null);
 assert.equal(test({age:''}),null);
 assert.equal(test({goal:'invalid'}),null);
-for (const age of [15,44]) for(const sex of ['male','female']){
+for (const age of [20,44]) for(const sex of ['male','female']){
  const rows = assessment(test({age,sex}),x=>x);
  assert.equal(rows.filter(row=>row.selected).length,1);
 }

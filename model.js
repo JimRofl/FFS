@@ -2,7 +2,7 @@
 const PRESET={age:44,sex:'male',height:185,weight:109,chest:117,hips:112,abdomen:108,waist:103,neck:42,wrist:20,activity:'1.375',goal:'lose',bodyfat:''};
 // min, max, placeholder, step
 const fields={
-  age:[13,100,39,1],
+  age:[20,100,39,1],
   height:[100,250,170,0.1],
   weight:[25,350,75,0.1],
   chest:[45,250,94,0.1],

@@ -30,10 +30,13 @@ function read(key){try{return JSON.parse(localStorage.getItem('ffs.'+key))}catch
 function write(key,val){try{localStorage.setItem('ffs.'+key,JSON.stringify(val))}catch{}}
 const pref=read('settings')||{};
 const systemLanguage=/^ru(?:-|$)/i.test(navigator.language)?0:1;
-const s={tab:demo?5:0,lang:pref.languageOverride??systemLanguage,mode:[1,2].includes(pref.mode)?pref.mode:0,
+const s={attempted:false,tab:demo?5:0,lang:pref.languageOverride??systemLanguage,mode:[1,2].includes(pref.mode)?pref.mode:0,
  units:pref.units===1?1:0,sound:pref.sound===0?0:1,settings:false,open:[],sample:demo};
 const saved=read('data');
-const initial=valid(saved)?saved:{sex:'female'};
+// Preserve the other measurements of a previously saved profile below the new age limit.
+const restored=saved && Number(saved.age)<fields.age[0] && valid({...saved,age:fields.age[0]})
+ ? {...saved,age:''} : null;
+const initial=valid(saved)?saved:restored??{sex:'female'};
 let draft=demo?{...PRESET}:initial;
 let result=calculate(draft);
 let backup=demo?{draft:initial,result:calculate(initial)}:null;
@@ -52,7 +55,7 @@ function preset(){
  }else{
    ({draft,result}=backup);backup=null;
  }
- s.sample=!s.sample;s.settings=false;s.tab=0;s.open=[];
+ s.attempted=false;s.sample=!s.sample;s.settings=false;s.tab=0;s.open=[];
 }
 function render(){
  const en=s.lang;
@@ -73,6 +76,7 @@ function render(){
  a.style.setProperty('--g',ui.compact?'9px':'14px');
  a.style.setProperty('--logo','light-dark('+ui.accent+',color-mix(in srgb,'+ui.accent+',#fff 33%))');
  a.style.setProperty('--forest','light-dark(color-mix(in srgb,'+ui.accent+',#0a201e 76%),color-mix(in srgb,'+ui.accent+',#0a241f 70%))');
+ a.dataset.tab=s.tab;
  a.lang=en?'en':'ru';
  const tab=t('data_shape');
  const names=t('my_data_body_shape');
@@ -130,6 +134,8 @@ function render(){
  const grid=body=>'<div class="fieldGrid">'+body+'</div>';
  const ref=(x,y,selected,desc='')=>'<div class="reference'+(selected?' match':'')+'">'+line(x,y)+(desc?'<small>'+desc+'</small>':'')+'</div>';
  const empty=(name,txt)=>'<section class="surface empty">'+h(name)+p(txt)+'</section>';
+ const emptyHero=(name,txt)=>'<section class="hero"><div class="lead pending">'+contour+
+   '<span class="row eyebrow">'+icon(s.tab,18)+name+'</span>'+p(txt)+'</div></section>';
  const details=t('calculation');
  const ratio=n=>f(n.toFixed(2));
  let main='';
@@ -140,7 +146,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'))+
      h(t('button_sounds'))+choice('sound',t('off_on'))+
-     '<div class="version">FitFatTest · FFS 1.01</div></div>'+next('settings',t('done'));
+     '<div class="version">FitFatTest · FFS 1.02</div></div>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<div class="sexControl"><span>'+t('sex_13')+'</span>'+
@@ -160,14 +166,14 @@ function render(){
        '<div class="footnotes">'+t('measurement_notes').map(p).join('')+'</div>')+
      card(t('calculation_settings'),'<div class="plan">'+field('goal',dest)+field('activity',activity)+'</div>',
        '<p class="activityHint" aria-live="polite">'+activityHint()+'</p>'+
-       field('bodyfat',known,'%')+p(t('body_fat_is_optional_if_you_enter_it_it_takes')))+
+       field('bodyfat',known,'%'))+
     '<button class="cta" type="submit">'+t('calculate_results')+icon(8,19)+'</button>';
  }else if(!result){
-   main=empty(names[s.tab],t('complete_your_data_and_tap_calculate_results_'))+next(0,names[0]);
+   main=emptyHero(names[s.tab],t('complete_your_data_and_tap_calculate_results_'))+next(0,names[0]);
  }else{
   const r=result,male=r.sex==='male',z=r.summary;
   const noFat=t('the_tape_estimate_needs_suitable_measurements');
-  const noDiet=r.age<18?t('adult_nutrition_targets_are_unavailable_under'):noFat;
+  const noDiet=noFat;
   const out=t('the_fat_chart_and_target_weight_are_available');
   const pct=r.bf==null?'—':round(r.bf)+'%';
   const num=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
@@ -196,7 +202,7 @@ function render(){
      p(t('an_estimate_based_on_the_app_chart'));
     const change=z.status==='healthy'?t('in_range'):(z.status==='above'?icon(9,16):'↑ ')+mass(z.delta);
     main=hero(goal,weightNumber(z.target),weightUnit,[wt,mass(r.w),z.status==='healthy'?chart:delta,change],targetDetail,10);
-   }else main=empty(goal,r.age<20||r.age>=80?out:noFat);
+   }else main=emptyHero(goal,r.age<20||r.age>=80?out:noFat);
    main+=(r.bf==null?empty(names[3],noFat):card(names[3],split,source))+
     (r.calories?card(intake,'<div class="cal">'+num(r.calories)+' <small>'+cal+'</small></div>'+shares+macros,calorieDetail+line(water,volume(r.water))+line(fibre,grams(r.fiber))):empty(intake,noDiet));
  }else if(s.tab===1){
@@ -226,7 +232,7 @@ function render(){
     card(t('measurements_used'),line(waist,lengthNumber(r.waist)+cm)+line(abdomen,lengthNumber(r.abdomen)+cm),
     p(t('whtr_and_whr_use_the_waist_abdominal_circumfe')));
  }else if(s.tab===3){
-  if(r.bf===null)main=empty(names[3],noFat)+next(0,names[0]);
+  if(r.bf===null)main=emptyHero(names[3],noFat)+next(0,names[0]);
   else{
    main=hero(bf,round(r.bf),'%',[lean,mass(r.lean),fat,mass(r.fat)],source,3)+
     card(t('weight_breakdown'),split,line(wt,mass(r.w))+p(t('lean_mass_includes_muscle_bones_water_and_int'))+line(lean,round(100-r.bf)+'%'));
@@ -240,7 +246,7 @@ function render(){
    }else main+=empty(chart,out);
   }
  }else if(s.tab===4){
-  if(!r.calories)main=empty(energy,noDiet)+next(0,names[0]);
+  if(!r.calories)main=emptyHero(energy,noDiet)+next(0,names[0]);
   else{
    const maintenance=Math.round(r.tdee/10)*10;
    const diff=r.calories-maintenance;
@@ -260,6 +266,14 @@ function render(){
  const tag=!s.settings&&s.tab===0?'form':'main';
  a.innerHTML=head+'<'+tag+' class="main'+(s.settings?' settings':'')+'">'+main+'</'+tag+'>'+dock;
  validateHeight();
+ const form=a.querySelector('form');
+ if(form){
+   form.classList.toggle('attempted',s.attempted);
+   validateAge(form.querySelector('#age'));
+ }
+}
+function validateAge(input){
+ input.setCustomValidity(input.validity.rangeUnderflow?phrase('age_minimum'):'');
 }
 function validateHeight(){
  const inches=a.querySelector('#inches');
@@ -286,6 +300,7 @@ function readField(el){
    validateHeight();
    if(complete&&feet.validity.valid&&inches.validity.valid)delete draft.heightDraft;
  }else{
+   if(id==='age')validateAge(el);
    if(id==='height')delete draft.heightDraft;
    draft[id]=choices[id]?el.value:canonicalValue(id,el.value,s.units);
    if(id==='activity')a.querySelector('.activityHint').textContent=activityHint();
@@ -296,6 +311,8 @@ a.addEventListener('input',e=>{
  if(e.target.matches('input,select'))readField(e.target);
 });
 a.addEventListener('invalid',e=>{
+ s.attempted=true;
+ e.target.form.classList.add('attempted');
  const panel=e.target.closest('.reveal');
  if(!panel||!panel.inert)return;
  const id=document.getElementById(panel.getAttribute('aria-labelledby')).dataset.card;
@@ -311,7 +328,7 @@ a.addEventListener('submit',event=>{
  if(!result)return;
  delete draft.heightDraft;
  if(!s.sample)write('data',draft);
- s.open=[];go(1);
+ s.attempted=false;s.open=[];go(1);
 });
 render();
 a.addEventListener('click',e=>{
