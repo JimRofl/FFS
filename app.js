@@ -123,7 +123,8 @@ function render(){
    const toggle='<button type="button" class="switch cursor-interaction" data-card="'+key+'" aria-expanded="'+open+'" id="ct-btn-'+key+'" aria-controls="ct-detail-'+key+'">'+mark+'<span class="indicator">'+icon(7,19)+'</span></button>';
    return '<section class="'+(lead?'hero':'surface')+'"><div class="'+(lead?'lead':'short')+'">'+(lead?contour:'')+toggle+brief+'</div><div class="reveal'+(open?' on':'')+'" id="ct-detail-'+key+'" aria-labelledby="ct-btn-'+key+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div><div class="info">'+body+'</div></div></div></section>';
  }
- const hero=(name,n,unit,values,body,ico,note='')=>card(name,'<div class="big">'+n+'<small>'+unit+'</small></div>'+pair(...values)+(note?'<div class="note">'+note+'</div>':''),body,ico);
+ const metric=(n,unit)=>'<div class="big">'+n+'<small>'+unit+'</small></div>';
+ const hero=(name,n,unit,values,body,ico,note='')=>card(name,metric(n,unit)+pair(...values)+(note?'<div class="note">'+note+'</div>':''),body,ico);
  const field=(id,label,unit='')=>{
    const raw=draft[id]??'';
    if(choices[id]){
@@ -149,8 +150,8 @@ function render(){
  const grid=body=>'<div class="trio measures">'+body+'</div>';
  const ref=(x,y,selected,desc='')=>'<div class="reference'+(selected?' match':'')+'">'+line(x,y)+(desc?'<small>'+desc+'</small>':'')+'</div>';
  const empty=(name,txt)=>'<section class="surface empty">'+h(name)+p(txt)+'</section>';
- const heading=(name,ico=s.tab)=>'<section class="hero"><div class="lead pending">'+contour+
-   '<h2 class="row eyebrow">'+icon(ico,18)+name+'</h2></div></section>';
+ const heading=(name,content='')=>'<section class="hero"><div class="lead'+(content?'':' pending')+'">'+contour+
+   '<h2 class="row eyebrow'+(content?' entryTitle':'')+'">'+icon(s.tab,18)+name+'</h2>'+content+'</div></section>';
  const emptyHero=(name,txt)=>heading(name)+'<section class="surface message">'+p(txt)+'</section>';
  const details=t('calculation');
  const ratio=n=>f(n.toFixed(2));
@@ -164,7 +165,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.11</div></section>';
+     '<div class="version">FitFatTest · FFS 1.12</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -232,10 +233,12 @@ function render(){
  const bands=[[t("hourglass"),t("chest_hips_well_defined_waist"),male?t("range_up_to_0_85_0_90"):t("range_up_to_0_75_0_80")],[t("pear_triangle"),t("hips_noticeably_wider_than_chest_and_shoulders"),male?t("range_up_to_0_90"):t("range_up_to_0_80")],[t("inverted_triangle"),t("chest_and_shoulders_wider_than_hips_waist_narrower_than_hips"),male?t("0_90_up_to_0_95"):t("0_80_up_to_0_85")],[t("rectangle_banana"),t("chest_waist_hips_little_waist_definition"),male?t("range_0_90_0_95"):t("range_0_80_0_85")],[t("apple_round_oval"),t("waist_is_as_wide_as_or_wider_than_the_chest_and_hips"),male?t("0_90_1_0_critical_on_this_chart"):t("range_above_0_85")],[t("diamond_rhombus"),t("narrow_shoulders_chest_wider_abdomen_and_hips"),male?t("range_0_91_0_95_"):t("range_0_81_0_85_")]];
  const matches=male?[whr<=.90,whr<=.90,whr<=.95,whr>=.90&&whr<=.95,whr>.90,whr>=.91]:[whr<=.80,whr<=.80,whr<=.85,whr>=.80&&whr<=.85,whr>.85,whr>=.81];
  const frame=t('small_medium')[ix];
- const frameDetail=h(t('body_frame_index'))+
+ const frameDetail='<h4>'+t('body_frame_index')+'</h4>'+
    p(wrist+' × 100 ÷ '+height.toLowerCase()+' = '+lengthNumber(r.wrist)+' × 100 ÷ ' +lengthNumber(r.h)+' ≈ '+ratio(index))+
    rows.map(([name,limit,desc],i)=>ref(name,limit,ix===i,desc)).join('');
- main=hero(t('body_frame'),ratio(index),t('frame_index'),[t('frame'),frame,wrist,lengthNumber(r.wrist)+cm],frameDetail,1)+
+ main=heading(names[1],metric(ratio(index),t('frame_index'))+
+   '<div class="pair"><div><span>'+t('body_frame')+'</span><b>'+frame+'</b></div></div>')+
+   '<section class="surface frameDetails">'+h(t('body_frame'))+'<div class="info">'+frameDetail+'</div></section>'+
    card(t('waist_and_hips'),trio([[waist,lengthNumber(r.waist)+cm],[hips,lengthNumber(r.hips)+cm],['WHR',ratio(whr)]]),
    p('WHR = '+waist.toLowerCase()+' ÷ '+hips.toLowerCase()+' = '+lengthNumber(r.waist)+' ÷ '+lengthNumber(r.hips)+' ≈ '+ratio(whr))+
    line(t('difference'),lengthNumber(Math.abs(r.hips-r.waist))+cm))+

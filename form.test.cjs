@@ -72,6 +72,10 @@ async function check(browser, width, height, hasTouch) {
   }
   await emptyForm();
   assert.equal(await page.locator('.clearData').innerText(),'Очистить');
+  await click('settings');
+  const titleGap=await page.locator('.choices h2').evaluate(el=>getComputedStyle(el).marginBottom);
+  assert.equal(titleGap,'96px');
+  await click('settings');
   const frame=await page.locator('.ft-app').boundingBox();
   const wide=width>height||!hasTouch||width>=1100;
   assert.equal(frame.width,wide?Math.min(800,width):width);
@@ -146,7 +150,7 @@ async function check(browser, width, height, hasTouch) {
     const rect=q=>document.querySelector(q).getBoundingClientRect();
     return [rect('.fatEdit').top-rect('.activityHint').bottom, rect('#bodyfat').top-rect('.fatEdit').top-1];
   });
-  assert.deepEqual(gaps,[22,22]);
+  assert.deepEqual(gaps,[44,44]);
   for (const id of ['weight','age','height','chest','waist','hips','neck','abdomen','wrist','bodyfat']) {
     const [min,max] = await page.locator('#'+id).evaluate(e => [Number(e.min),Number(e.max)]);
     await enter(id,String(max+1),false,'NumpadEnter');
@@ -161,6 +165,22 @@ async function check(browser, width, height, hasTouch) {
   await enter('bodyfat','22',true);
   await calculate.press('Enter');
   assert.equal(await tab(),'1');
+  const lead=page.locator('.main>.hero');
+  assert.equal(await lead.locator('.eyebrow').innerText(),'Форма тела');
+  assert.equal(await lead.locator('button,.indicator,.reveal').count(),0);
+  assert.equal(await lead.locator('.pair>div').count(),1);
+  assert.equal(await lead.locator('.pair span').innerText(),'Тип телосложения');
+  assert.doesNotMatch(await lead.innerText(),/Запястье/);
+  const details=page.locator('.main>.hero + .surface');
+  assert.equal(await details.locator('button,.reveal').count(),0);
+  assert.equal(await details.locator('h3').first().innerText(),'Тип телосложения');
+  assert.match(await details.innerText(),/Запястье × 100 ÷ рост/);
+  assert.equal(await details.locator('.reference:visible').count(),3);
+  assert.equal(await details.locator('.match:visible').count(),1);
+  assert.equal(await page.locator('.main .switch').count(),2);
+  await page.locator('.main .switch').first().click();
+  assert.equal(await page.locator('.main .switch').first().getAttribute('aria-expanded'),'true');
+  assert.equal(await details.locator('.reference:visible').count(),3);
   await click(0);
   assert.equal(await page.inputValue('#weight'),'107.1');
   assert.equal(await page.inputValue('#bodyfat'),'22');
