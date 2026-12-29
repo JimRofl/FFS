@@ -76,7 +76,7 @@ function render(){
  a.style.setProperty('--g',ui.compact?'9px':'14px');
  a.style.setProperty('--logo','light-dark('+ui.accent+',color-mix(in srgb,'+ui.accent+',#fff 33%))');
  a.style.setProperty('--forest','light-dark(color-mix(in srgb,'+ui.accent+',#0a201e 76%),color-mix(in srgb,'+ui.accent+',#0a241f 70%))');
- a.dataset.tab=s.tab;
+ a.dataset.tab=s.settings?'settings':s.tab;
  a.lang=en?'en':'ru';
  const tab=t('data_shape');
  const names=t('my_data_body_shape');
@@ -98,7 +98,6 @@ function render(){
  const current=t('now'),dest=t('target');
  const known=t('known_body_fat_12');
  const h=x=>'<h3>'+x+'</h3>',p=x=>'<p>'+x+'</p>';
- const title=x=>'<h2 class="xtitle">'+x+'</h2>';
  const next=(i,label)=>btn(i,label+icon(8,19),'cta');
  const line=(x,y)=>'<div class="line"><span>'+x+'</span><b>'+y+'</b></div>';
  const lines=rows=>rows.map(r=>line(...r)).join('');
@@ -116,52 +115,56 @@ function render(){
  const hero=(name,n,unit,values,body,ico,note='')=>card(name,'<div class="big">'+n+'<small>'+unit+'</small></div>'+pair(...values)+(note?'<div class="note">'+note+'</div>':''),body,ico);
  const field=(id,label,unit='')=>{
    const raw=draft[id]??'';
-   const start='<label class="'+(id==='bodyfat'?'full':'')+'">'+label+(unit?' <span>· '+unit.trim()+'</span>':'');
    if(choices[id]){
-     return start+'<select id="'+id+'" required><option disabled value="" '+(!raw?'selected':'')+'>'+t('hint_option')+'</option>'+
+     return '<label class="line picker"><span>'+label+'</span><select id="'+id+'" required><option disabled value="" '+(!raw?'selected':'')+'>'+t('hint_option')+'</option>'+
        Object.entries(choices[id]).map(([v,name])=>'<option value="'+v+'" '+(String(raw)===v?'selected':'')+'>'+t(name)+'</option>').join('')+'</select></label>';
    }
    const {min,max,step}=limits(id,imperial);
    const scale=inputScale(id,imperial);
    const value=raw===''?'':displayNumber(raw/scale);
    const example=fields[id][2];
-   const hint=id==='bodyfat'?t('hint_bodyfat'):
-     (id==='age'||id==='height'||id==='weight'?'':t('example_number'))+Math.round(example/scale);
+   const hint=id==='bodyfat'?t('hint_bodyfat'):Math.round(example/scale);
    const input='<input id="'+id+'" type="number" inputmode="'+(step===1?'numeric':'decimal')+'" min="'+min+'" max="'+max+'" step="'+step+'" placeholder="'+hint+'" value="'+value+'" '+(id==='bodyfat'?'':'required')+'>';
-   if(id==='weight')return '<label class="weightInput"><span>'+wt+'</span><span class="weightLine">'+input+'<b>'+weightUnit+'</b></span></label>';
-   return start+input+'</label>';
+   if(id==='weight')return '<label class="big weightInput"><span class="weightLine">'+
+     '<span aria-hidden="true">'+(value===''?hint:f(value))+'</span>'+input+'</span>'+
+     '<small>'+weightUnit+'</small><span class="weightCaption">'+wt+'</span></label>';
+   if(id==='age'||id==='height')return '<label><span>'+label+(unit?' · '+unit.trim():'')+'</span>'+input+'</label>';
+   if(id==='bodyfat')return '<label class="line full fatEdit"><span>'+label+', %</span>'+input+'</label>';
+   return '<label class="measure"><span class="caption">'+label+'</span><b>'+
+      '<span class="digits"><span aria-hidden="true">'+(value===''?hint:f(value))+'</span>'+input+'</span>'+
+      '<span class="suffix">'+unit+'</span></b></label>';
  };
- const grid=body=>'<div class="fieldGrid">'+body+'</div>';
+ const grid=body=>'<div class="trio measures">'+body+'</div>';
  const ref=(x,y,selected,desc='')=>'<div class="reference'+(selected?' match':'')+'">'+line(x,y)+(desc?'<small>'+desc+'</small>':'')+'</div>';
  const empty=(name,txt)=>'<section class="surface empty">'+h(name)+p(txt)+'</section>';
- const emptyHero=(name,txt)=>'<section class="hero"><div class="lead pending">'+contour+
-   '<span class="row eyebrow">'+icon(s.tab,18)+name+'</span>'+p(txt)+'</div></section>';
+ const heading=(name,ico=s.tab)=>'<section class="hero"><div class="lead pending">'+contour+
+   '<h2 class="row eyebrow">'+icon(ico,18)+name+'</h2></div></section>';
+ const emptyHero=(name,txt)=>heading(name)+'<section class="surface message">'+p(txt)+'</section>';
  const details=t('calculation');
  const ratio=n=>f(n.toFixed(2));
  let main='';
  if(s.settings){
  const choice=(what,arr)=>'<div class="choice">'+arr.map((v,i)=>'<button type="button" data-act="'+what+i+'" aria-pressed="'+(s[what]===i)+'" class="cursor-interaction">'+v+'</button>').join('')+'</div>';
-   main=title(t('settings'))+'<div class="surface choices">'+
+   main=heading(t('settings'),6)+'<div class="surface choices">'+
      h(t('language'))+choice('lang',t('english'))+
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'))+
      h(t('button_sounds'))+choice('sound',t('off_on'))+
-     '<div class="version">FitFatTest · FFS 1.02</div></div>';
+     '<div class="version">FitFatTest · FFS 1.04</div></div>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
-   const sexControl='<div class="sexControl"><span>'+t('sex_13')+'</span>'+
-     '<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
-     '<span>'+t(choices.sex[draft.sex])+'</span><i aria-hidden="true"></i></button></div>';
+   const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
+     '<span>'+t('sex_13')+'<i aria-hidden="true"></i></span><b>'+t(choices.sex[draft.sex])+'</b></button>';
    const [feet,inches]=draft.heightDraft??heightParts(draft.height);
    const heightField=imperial?
-     '<div class="stature"><span>'+height+' · '+t('ft')+' / '+t('inch')+'</span><div>'+
+     '<div class="stature"><span>'+height+' · ′ / ″</span><div>'+
      '<input id="feet" type="number" aria-label="'+height+' ('+t('ft')+')" min="3" max="8" step="1" placeholder="5" inputmode="numeric" value="'+feet+'" required>'+
      '<input id="inches" type="number" aria-label="'+height+' ('+t('inch')+')" min="0" max="11.9" step="0.1" placeholder="7" inputmode="decimal" value="'+inches+'" required></div></div>':
      field('height',height,cm);
    main='<section class="hero entry"><div class="lead">'+contour+'<div class="row between entryTitle">'+
      '<span class="row eyebrow">'+icon(0,18)+names[0]+'</span>'+
      btn('preset',s.sample?t('close_example'):t('example'),'example')+'</div>'+
-     field('weight',wt)+'<div class="basics">'+sexControl+field('age',t('age'))+heightField+'</div></div></section>'+
+     field('weight',wt)+'<div class="pair basics">'+sexControl+field('age',t('age'))+heightField+'</div></div></section>'+
      card(t('measurements'),grid(field('chest',chest,cm)+field('hips',hips,cm)+field('abdomen',abdomen,cm)+field('waist',waist,cm)+field('neck',t('neck'),cm)+field('wrist',wrist,cm)),
        '<div class="footnotes">'+t('measurement_notes').map(p).join('')+'</div>')+
      card(t('calculation_settings'),'<div class="plan">'+field('goal',dest)+field('activity',activity)+'</div>',
@@ -202,8 +205,9 @@ function render(){
      p(t('an_estimate_based_on_the_app_chart'));
     const change=z.status==='healthy'?t('in_range'):(z.status==='above'?icon(9,16):'↑ ')+mass(z.delta);
     main=hero(goal,weightNumber(z.target),weightUnit,[wt,mass(r.w),z.status==='healthy'?chart:delta,change],targetDetail,10);
-   }else main=emptyHero(goal,r.age<20||r.age>=80?out:noFat);
-   main+=(r.bf==null?empty(names[3],noFat):card(names[3],split,source))+
+   }else main=emptyHero(goal,r.age>=80?out:noFat);
+   if(r.bf==null)main+=next(0,names[0]);
+   else main+=card(names[3],split,source)+
     (r.calories?card(intake,'<div class="cal">'+num(r.calories)+' <small>'+cal+'</small></div>'+shares+macros,calorieDetail+line(water,volume(r.water))+line(fibre,grams(r.fiber))):empty(intake,noDiet));
  }else if(s.tab===1){
  const index=(Number(r.wrist)*100)/Number(r.h);const cut1=male?9.2:8.8;const cut2=male?10.2:9.8;const ix=index<cut1?0:index<=cut2?1:2;
@@ -261,7 +265,7 @@ function render(){
       p(fibre+' · 14 '+g+' / 1 000 '+cal+' · '+t('minimum')+' 25 '+g));
   }
  }
- if(s.tab<5)main+=next(s.tab+1,s.tab===4?t('view_summary_19'):names[s.tab+1]);
+ if(s.tab<5 && !(s.tab===3 && r.bf==null) && !(s.tab===4 && !r.calories))main+=next(s.tab+1,s.tab===4?t('view_summary_19'):names[s.tab+1]);
  }
  const tag=!s.settings&&s.tab===0?'form':'main';
  a.innerHTML=head+'<'+tag+' class="main'+(s.settings?' settings':'')+'">'+main+'</'+tag+'>'+dock;
@@ -301,6 +305,10 @@ function readField(el){
    if(complete&&feet.validity.valid&&inches.validity.valid)delete draft.heightDraft;
  }else{
    if(id==='age')validateAge(el);
+   if(id==='weight'||el.closest('.measure')){
+     // Size the transparent input to its digits even on browsers without field-sizing.
+     el.previousElementSibling.textContent=el.value||el.placeholder;
+   }
    if(id==='height')delete draft.heightDraft;
    draft[id]=choices[id]?el.value:canonicalValue(id,el.value,s.units);
    if(id==='activity')a.querySelector('.activityHint').textContent=activityHint();
@@ -347,7 +355,7 @@ a.addEventListener('click',e=>{
  else if(v==='sex'){
    draft.sex=draft.sex==='female'?'male':'female';
    b.setAttribute('aria-pressed',String(draft.sex==='male'));
-   b.querySelector('span').textContent=phrase(choices.sex[draft.sex]);
+   b.querySelector('b').textContent=phrase(choices.sex[draft.sex]);
    result=null;
    return;
  }
