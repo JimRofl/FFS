@@ -136,7 +136,7 @@ function render(){
    const scale=inputScale(id,imperial);
    const value=raw===''?'':displayNumber(raw/scale);
    const example=fields[id][2];
-   const hint=id==='bodyfat'&&s.sample?t('hint_bodyfat'):Math.round(example/scale);
+   const hint=id==='bodyfat'?t('hint_bodyfat'):Math.round(example/scale);
    const input='<input id="'+id+'" type="number" inputmode="'+(step===1?'numeric':'decimal')+'" min="'+min+'" max="'+max+'" step="'+step+'" placeholder="'+hint+'" value="'+value+'" '+(id==='bodyfat'?'':'required')+'>';
    if(id==='weight')return '<label class="big weightInput"><span class="weightLine">'+
      '<span aria-hidden="true">'+(value===''?hint:f(value))+'</span>'+input+'</span>'+
@@ -165,7 +165,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.12</div></section>';
+     '<div class="version">FitFatTest · FFS 1.13</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -227,17 +227,27 @@ function render(){
    else main+=card(names[3],split,source)+
     (r.calories?card(intake,'<div class="cal">'+num(r.calories)+' <small>'+cal+'</small></div>'+shares+macros,calorieDetail+line(water,volume(r.water))+line(fibre,grams(r.fiber))):empty(intake,noDiet));
  }else if(s.tab===1){
- const index=(Number(r.wrist)*100)/Number(r.h);const cut1=male?9.2:8.8;const cut2=male?10.2:9.8;const ix=index<cut1?0:index<=cut2?1:2;
- const rows=[[t("asthenic_small_frame"),male?t("below_9_2"):t("below_8_8"),t("slender_bones_narrow_shoulders_and_long_limbs_minimal_natural_ske")],[t("normosthenic_medium_frame"),male?t("range_9_2_10_2"):t("range_8_8_9_8"),t("classic_proportions_an_ideal_balance_between_skeletal_frame_densi")],[t("hypersthenic_large_frame"),male?t("above_10_2"):t("above_9_8"),t("heavy_broad_bones_and_a_large_rib_cage_a_powerful_structural_foun")]];
+ const {value:index,type:ix,low,high}=r.grant;
+ const bound=n=>f(n.toFixed(1));
+ const indexLimits=['r > '+bound(high),bound(low)+'–'+bound(high),'r < '+bound(low)];
+ const scale=inputScale('wrist',imperial);
+ const [minW,maxW]=grantWristRange(r.h/scale,low,high);
+ const wristLimits=['< '+bound(minW),bound(minW)+'–'+bound(maxW),'> '+bound(maxW)];
+ // Avoid showing a rounded boundary as the result of an out-of-range measurement.
+ let precision=2;
+ while(precision<7 && ((ix===0&&Number(index.toFixed(precision))<=high)||
+                        (ix===2&&Number(index.toFixed(precision))>=low)))precision++;
+ const shown=f(index.toFixed(precision));
  const whr=r.waist/r.hips;
  const bands=[[t("hourglass"),t("chest_hips_well_defined_waist"),male?t("range_up_to_0_85_0_90"):t("range_up_to_0_75_0_80")],[t("pear_triangle"),t("hips_noticeably_wider_than_chest_and_shoulders"),male?t("range_up_to_0_90"):t("range_up_to_0_80")],[t("inverted_triangle"),t("chest_and_shoulders_wider_than_hips_waist_narrower_than_hips"),male?t("0_90_up_to_0_95"):t("0_80_up_to_0_85")],[t("rectangle_banana"),t("chest_waist_hips_little_waist_definition"),male?t("range_0_90_0_95"):t("range_0_80_0_85")],[t("apple_round_oval"),t("waist_is_as_wide_as_or_wider_than_the_chest_and_hips"),male?t("0_90_1_0_critical_on_this_chart"):t("range_above_0_85")],[t("diamond_rhombus"),t("narrow_shoulders_chest_wider_abdomen_and_hips"),male?t("range_0_91_0_95_"):t("range_0_81_0_85_")]];
  const matches=male?[whr<=.90,whr<=.90,whr<=.95,whr>=.90&&whr<=.95,whr>.90,whr>=.91]:[whr<=.80,whr<=.80,whr<=.85,whr>=.80&&whr<=.85,whr>.85,whr>=.81];
- const frame=t('small_medium')[ix];
+ const types=t('grant_types');
  const frameDetail='<h4>'+t('body_frame_index')+'</h4>'+
-   p(wrist+' × 100 ÷ '+height.toLowerCase()+' = '+lengthNumber(r.wrist)+' × 100 ÷ ' +lengthNumber(r.h)+' ≈ '+ratio(index))+
-   rows.map(([name,limit,desc],i)=>ref(name,limit,ix===i,desc)).join('');
- main=heading(names[1],metric(ratio(index),t('frame_index'))+
-   '<div class="pair"><div><span>'+t('body_frame')+'</span><b>'+frame+'</b></div></div>')+
+   p(t('grant_formula')+' = '+round(r.h/scale,3)+' ÷ '+round(r.wrist/scale,3)+' ≈ '+shown)+
+   types.map((name,i)=>ref(name,indexLimits[i],ix===i,wrist+' '+wristLimits[i]+cm)).join('')+
+   p(t('grant_note'));
+ main=heading(names[1],metric(shown,t('frame_index'))+
+   '<div class="pair"><div><span>'+t('body_frame')+'</span><b>'+types[ix]+'</b></div></div>')+
    '<section class="surface frameDetails">'+h(t('body_frame'))+'<div class="info">'+frameDetail+'</div></section>'+
    card(t('waist_and_hips'),trio([[waist,lengthNumber(r.waist)+cm],[hips,lengthNumber(r.hips)+cm],['WHR',ratio(whr)]]),
    p('WHR = '+waist.toLowerCase()+' ÷ '+hips.toLowerCase()+' = '+lengthNumber(r.waist)+' ÷ '+lengthNumber(r.hips)+' ≈ '+ratio(whr))+
@@ -499,8 +509,12 @@ a.addEventListener('invalid',e=>{
  const first=field.form.querySelector('[data-rejected]')||field.form.querySelector('input:invalid,select:invalid');
  if(field===first){field.focus();showHint(field)}
 },true);
+function switchTab(tab){
+ if(tab!==s.tab||s.settings)s.open=[];
+ s.tab=tab;s.settings=false;
+}
 function go(tab){
- s.tab=tab;s.settings=false;render();window.scrollTo(0,0);
+ switchTab(tab);render();window.scrollTo(0,0);
 }
 a.addEventListener('submit',event=>{
  event.preventDefault();
@@ -535,7 +549,7 @@ a.addEventListener('click',e=>{
  const v=b.dataset.act;
  if(v==='preset'||v==='clear')resetData(v==='preset'&&!s.sample);
  else if(v.startsWith('sound'))s.sound=Number(v[5]);
- else if(v==='settings')s.settings=!s.settings;
+ else if(v==='settings'){s.open=[];s.settings=!s.settings}
  else if(v==='sex'){
    draft.sex=draft.sex==='female'?'male':'female';
    b.setAttribute('aria-pressed',String(draft.sex==='male'));
@@ -546,7 +560,7 @@ a.addEventListener('click',e=>{
  else if(v.startsWith('mode'))s.mode=Number(v[4]);
  else if(v.startsWith('lang'))pref.languageOverride=s.lang=Number(v[4]);
  else if(v.startsWith('units'))s.units=Number(v[5]);
- else {s.settings=false;s.tab=Number(v)}
+ else switchTab(Number(v));
  render();save();
  if(v==='preset'||v==='clear'||v==='settings'||/^\d$/.test(v))window.scrollTo(0,0);
  if(e.detail===0)(a.querySelector('[data-act="'+v+'"]')||a.querySelector('.dock [aria-pressed=true]'))?.focus({preventScroll:true});

@@ -73,9 +73,14 @@ async function check(browser, width, height, hasTouch) {
   await emptyForm();
   assert.equal(await page.locator('.clearData').innerText(),'Очистить');
   await click('settings');
-  const titleGap=await page.locator('.choices h2').evaluate(el=>getComputedStyle(el).marginBottom);
-  assert.equal(titleGap,'96px');
+  const titleGap=await page.locator('.choices h2').evaluate(el=>
+    el.nextElementSibling.getBoundingClientRect().top-el.getBoundingClientRect().bottom);
+  assert.ok(Math.abs(titleGap-(width<760 && height<=800 ? 108 : 114))<1,'Settings gap '+titleGap);
   await click('settings');
+  const labelSizes=await page.locator('.basics>*>span,.measure .caption,.picker>span')
+    .evaluateAll(els=>els.map(el=>getComputedStyle(el).fontSize));
+  assert.equal(labelSizes.length,11);
+  assert.equal(new Set(labelSizes).size,1,'Data label sizes '+labelSizes);
   const frame=await page.locator('.ft-app').boundingBox();
   const wide=width>height||!hasTouch||width>=1100;
   assert.equal(frame.width,wide?Math.min(800,width):width);
@@ -91,6 +96,7 @@ async function check(browser, width, height, hasTouch) {
   assert.doesNotMatch(await weight.inputValue(),/^0/);
   await click('clear');
   await emptyForm();
+  assert.equal(await page.getAttribute('#bodyfat','placeholder'),'если знаете');
   await calculate.click();
   assert.equal(await tab(),'0');
   assert.equal(await page.locator('form [aria-invalid=true]').count(),11);
@@ -125,6 +131,11 @@ async function check(browser, width, height, hasTouch) {
   await warning('height', /Рост.*от 100 до 250 см/);
 
   await click('preset');
+  await click(1);
+  assert.match(await page.locator('.hero .big').innerText(),/9,25/);
+  assert.match(await page.locator('.hero .pair').innerText(),/Ширококостный/);
+  assert.match(await page.locator('.frameDetails').innerText(),/17,8–19,2 см/);
+  await click(0);
   assert.equal(await weight.inputValue(),'109');
   await click('preset');
   await emptyForm();
@@ -174,13 +185,21 @@ async function check(browser, width, height, hasTouch) {
   const details=page.locator('.main>.hero + .surface');
   assert.equal(await details.locator('button,.reveal').count(),0);
   assert.equal(await details.locator('h3').first().innerText(),'Тип телосложения');
-  assert.match(await details.innerText(),/Запястье × 100 ÷ рост/);
+  assert.match(await details.innerText(),/Рост ÷ обхват запястья/);
   assert.equal(await details.locator('.reference:visible').count(),3);
   assert.equal(await details.locator('.match:visible').count(),1);
   assert.equal(await page.locator('.main .switch').count(),2);
   await page.locator('.main .switch').first().click();
   assert.equal(await page.locator('.main .switch').first().getAttribute('aria-expanded'),'true');
   assert.equal(await details.locator('.reference:visible').count(),3);
+  await click(0);
+  await click(1);
+  assert.equal(await page.locator('.main .reveal.on').count(),0);
+  assert.equal(await details.locator('.reference:visible').count(),3);
+  await page.locator('.main .switch').last().click();
+  await page.locator('.main .cta').click();
+  await click(1);
+  assert.equal(await page.locator('.main .reveal.on').count(),0);
   await click(0);
   assert.equal(await page.inputValue('#weight'),'107.1');
   assert.equal(await page.inputValue('#bodyfat'),'22');
@@ -217,6 +236,7 @@ async function check(browser, width, height, hasTouch) {
   assert.equal(await tab(),'1');
   await click(0);
   await click('settings'); await click('lang1'); await click('settings');
+  assert.equal(await page.getAttribute('#bodyfat','placeholder'),'if known');
   await page.fill('#weight','20');
   await page.locator('.entryTitle').click();
   assert.notEqual(await page.inputValue('#weight'),'20');
@@ -238,6 +258,7 @@ async function check(browser, width, height, hasTouch) {
     await page.selectOption('#activity','1.375');
     await calculate.click();
     assert.equal(await tab(),'1');
+    assert.match(await page.locator('.frameDetails .match').innerText(),/10\.1–11\.0/);
     assert.ok(await page.evaluate(()=>localStorage.getItem('ffs.data')));
     await click(0);
     if(action==='preset')await click('preset');

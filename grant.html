@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Индекс Гранта · FitFatTest</title>
+<link rel="icon" href="favicon.ico">
+<style>
+@font-face{font-family:SN;src:url(fonts/SNPro-Regular.ttf)}
+@font-face{font-family:SN;font-weight:700;src:url(fonts/SNPro-Bold.ttf)}
+*{box-sizing:border-box}
+body{font:17px/1.45 SN,sans-serif;background:#f1f5f3;color:#19332e;margin:0}
+main{max-width:800px;margin:auto;padding:24px 12px 44px}
+header,section{padding:clamp(18px,4vw,34px);border-radius:24px;background:white;margin-top:16px}
+header{background:#075844;color:white}
+h1,h2,p{margin:0 0 14px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.1}
+h2{font-size:25px;line-height:1.16}
+a{color:#00674f;text-underline-offset:3px}
+p:last-child{margin-bottom:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:16px;margin:16px 0;line-height:1.3}
+td,th{text-align:center;padding:10px 4px;border-bottom:1px solid #dce8e3}
+th:first-child{text-align:left}
+thead th{font-size:.92em;color:#49605a;hyphens:auto}
+.focus{background:#e1f6ec;color:#075844}
+.note{color:#49605a;font-size:15px}
+@media(max-width:530px){
+ body{font-size:16px}
+ section{padding:18px 12px}
+ table{font-size:clamp(12px,3.55vw,16px)}
+ td,th{padding:10px 1px}
+}
+@media print{body{background:white;font-size:11pt}header{background:white;color:black}section,header{padding:6px}section{break-inside:avoid}main>a{display:none}table{font-size:10pt}td,th{padding:4px}}
+</style>
+<main>
+<a href="./?v=1.13">← К приложению FitFatTest</a>
+<header>
+<h1>Индекс Гранта</h1>
+<p><strong>Рост ÷ обхват запястья</strong></p>
+<p>При одинаковом росте чем больше обхват запястья, тем меньше индекс. Поэтому низкие значения соответствуют ширококостному типу.</p>
+</header>
+<section>
+<h2>Как измерить и посчитать</h2>
+<p>Измерьте рост без обуви. Оберните ленту вокруг правого запястья в самом узком месте за выступающей косточкой, ближе к кисти. Лента должна прилегать к коже без сдавливания.</p>
+<p>Разделите рост на обхват запястья в тех же единицах. Например, при росте 165 см и запястье 16,5 см индекс равен <strong>165 ÷ 16,5 = 10</strong>. Для выбора категории используйте результат до округления.</p>
+<table>
+<thead><tr><th>Шкала</th><th>Тонко&shy;костный</th><th>Средне&shy;костный</th><th>Широко&shy;костный</th></tr></thead>
+<tbody id="scales"></tbody>
+</table>
+<p>В FFS используются первые две строки из <a href="https://www.uv.mx/nutri-xal/files/2019/11/Manual-Nutricion-y-Dietetica-en-el-Adulto.pdf#page=14">руководства Университета Веракруса, с. 14</a>. В нём пороги прямо отнесены к методу Гранта. Обе границы входят в средний диапазон.</p>
+<p>Для женщин с индексом 10 основная шкала даёт ширококостный тип, а <a href="https://www.medigraphic.com/files/ortope/or-2025/6/or256b-T1.html">вариант из Acta Ortopédica Mexicana</a> даёт среднекостный. Шкалы расходятся при 9,9 ≤ R &lt; 10,1 и 10,9 &lt; R ≤ 11,0. Данных о преимуществе одной из них по точности недостаточно.</p>
+</section>
+<section>
+<h2>Обхват запястья при разном росте</h2>
+<p>В таблице указан диапазон для <strong>среднекостного типа</strong> в сантиметрах. Если обхват меньше, тип тонкокостный, если больше — ширококостный.</p>
+<table>
+<thead><tr><th>Рост,<br>см</th><th>Мужчины<br>FFS</th><th>Женщины<br>FFS</th><th>Женщины<br>вариант</th></tr></thead>
+<tbody id="heights"></tbody>
+</table>
+<p><strong>Пример для мужчины ростом 185 см.</strong> Делим рост на верхнюю и нижнюю границы индекса. Получаем от 185 ÷ 10,4 ≈ 17,788 см до 185 ÷ 9,6 ≈ 19,271 см.</p>
+<p>При шаге 0,1 см в интервал попадают обхваты <strong>от 17,8 до 19,2 см</strong>. При 19,3 см индекс уже равен примерно 9,5855, что ниже 9,6. Поэтому в таблице нижняя граница округлена вверх, верхняя — вниз.</p>
+</section>
+<section>
+<h2>Что меняется с возрастом</h2>
+<p>В формуле Гранта возраст не участвует. Для сравнения возьмём одинаковый рост во всех возрастных группах. В таблице указан обхват запястья для среднекостного типа в сантиметрах по шкале FFS.</p>
+<table>
+<thead><tr><th>Возраст,<br>лет</th><th>Мужчины<br>185 см</th><th>Женщины<br>165 см</th></tr></thead>
+<tbody id="ages"></tbody>
+</table>
+<p class="note">Группы иллюстрируют работу приложения в допустимом возрасте от 20 до 100 лет. Собственных возрастных нормативов у этих групп нет. При изменении измеренного роста индекс нужно пересчитать.</p>
+<p>Индекс даёт ориентировочную оценку размера костного каркаса. В <a href="https://www.sciencedirect.com/science/article/pii/000282239392131G">исследовании людей от 65 лет</a> категория по отношению роста к обхвату запястья совпала с оценкой по ширине локтя менее чем у половины участников.</p>
+<p>В FFS категория телосложения не меняет расчёты процента жира, целевого веса и калорийности.</p>
+</section>
+</main>
+<script src="model.js?v=1.13"></script>
+<script>
+const groups=[['Мужчины',grantScales.male],['Женщины',grantScales.female],['Женщины, вариант',[9.9,10.9]]];
+const number=n=>n.toFixed(1).replace('.',',');
+const range=(height,scale)=>grantWristRange(height,...scale).map(number).join('–');
+function row(id,name,values,highlight=false){
+  const tr=document.getElementById(id).insertRow();
+  const label=document.createElement('th');
+  label.scope='row';
+  label.textContent=name;
+  tr.append(label);
+  for(const value of values)tr.insertCell().textContent=value;
+  if(highlight)tr.className='focus';
+}
+for(const [name,[low,high]] of groups)
+  row('scales',name,['> '+number(high),number(low)+'–'+number(high),'< '+number(low)]);
+for(let h=150;h<=200;h+=5)
+  row('heights',h,groups.map(([,scale])=>range(h,scale)),h===185);
+for(const age of ['20–39','40–59','60–79','80–100'])
+  row('ages',age,[range(185,grantScales.male),range(165,grantScales.female)]);
+</script>
+</html>

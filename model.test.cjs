@@ -1,11 +1,31 @@
 // Run with Node.js 18+ from the project root. No external dependencies.
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
-const {calculate, PRESET, assessment, canonicalValue, heightParts, limits} = require('node:vm').runInNewContext(
-  readFileSync(__dirname + '/model.js', 'utf8') + '\n;({calculate, PRESET, assessment, canonicalValue, heightParts, limits})'
+const {calculate, PRESET, assessment, canonicalValue, heightParts, limits, grantWristRange, grantIndex} = require('node:vm').runInNewContext(
+  readFileSync(__dirname + '/model.js', 'utf8') + '\n;({calculate, PRESET, assessment, canonicalValue, heightParts, limits, grantWristRange, grantIndex})'
 );
 const test = changes => calculate({...PRESET, ...changes});
 const sample = test({});
+assert.equal(sample.grant.value,9.25);
+assert.equal(sample.grant.type,2);
+for (const age of [20,39,40,59,60,79,80,100]) {
+  for (const [sex,low,high] of [['male',9.6,10.4],['female',10.1,11]]) {
+    for (let height=150;height<=200;height+=5) {
+      const [first,last]=grantWristRange(height,low,high);
+      assert.deepEqual([first-0.1,first,last,last+0.1].map(w=>grantIndex(height,w,sex).type),[0,1,1,2]);
+    }
+    for (const [height,type] of [[low*16-0.1,2],[low*16,1],[high*16,1],[high*16+0.1,0]]) {
+      const r=test({age,sex,height:Number(height.toFixed(1)),wrist:16});
+      assert.equal(r.grant.type,type,sex+' '+age+' '+height);
+    }
+  }
+}
+assert.equal(test({sex:'female',height:165,wrist:16.5}).grant.type,2);
+assert.equal(test({height:185,wrist:19.3}).grant.type,2);
+assert.equal(test({height:185,wrist:19.2}).grant.type,1);
+assert.equal(test({height:185,wrist:17.7}).grant.type,0);
+assert.equal(test({height:185,wrist:17.8}).grant.type,1);
+assert.equal(test({height:canonicalValue('height',72,true),wrist:canonicalValue('wrist',7.5,true)}).grant.type,1);
 assert.equal(sample.bf.toFixed(1), '28.0');
 assert.equal(sample.lean.toFixed(1), '78.5');
 assert.equal(sample.summary.target.toFixed(1), '97.5');

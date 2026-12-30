@@ -65,6 +65,20 @@ function navyBF(sex,h,neck,hips,abdomen,waist){
   if(!waist||!neck||!hips||waist+hips<=neck)return null;
   return 163.205*log10(inch(waist)+hipsIn-n)-97.684*log10(height)-78.387;
 }
+// Grant (1980), adult cutoffs. Bounds are inclusive, with no age correction.
+// https://www.uv.mx/nutri-xal/files/2019/11/Manual-Nutricion-y-Dietetica-en-el-Adulto.pdf#page=14
+const grantScales={male:[9.6,10.4],female:[10.1,11]};
+function grantIndex(height,wrist,sex){
+  const [low,high]=grantScales[sex];
+  // Compare before display rounding, using canonicalValue's nine decimal places.
+  const h=Math.round(height*1e9)*10, w=Math.round(wrist*1e9);
+  const type=h>w*Math.round(high*10)?0:h<w*Math.round(low*10)?2:1;
+  return {value:height/wrist,type,low,high};
+}
+// First and last selectable wrist measurements within the medium interval.
+function grantWristRange(height,low,high){
+  return [Math.ceil(height*10/high-1e-9)/10,Math.floor(height*10/low+1e-9)/10];
+}
 function calculate(d){
  if(!valid(d))return null;
  const {sex,goal}=d;
@@ -95,6 +109,7 @@ if(calories!==null&&lean!==null&&lean>0){
   fiber=age>=18?Math.max(25,Math.round(calories/1000*14)):null;
 }
  const r={age,sex,h,w,waist,hips,wrist,chest,abdomen,neck,goal,factor,bfCirc,inputBF,bf,fat,lean,bmr,tdee,calories,multiplier,protein,fatG,carbG,proteinKcal,fatKcal,carbKcal,fiber,proteinPerLean,fatPerLean,fatAdjusted,water:Math.round(w*30/100)/10};
+ r.grant=grantIndex(h,wrist,sex);
  r.summary=weightSummary(r);
  return r;
 }

@@ -52,6 +52,7 @@ button,select{cursor:pointer}
 /* Data entry and results share the same metric, label and column typography. */
 #ft-contour .ft-app .hero .big{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font-size:64px;line-height:1.07;letter-spacing:-3.6px;font-weight:700;min-width:0}
 #ft-contour .ft-app .hero .big small{font-size:22px;letter-spacing:-.7px;line-height:1.1;font-weight:400;max-width:40%}
+#ft-contour .ft-app[data-tab="1"] .hero .big small{max-width:none}
 #ft-contour .ft-app .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:15px;border-top:1px solid var(--rule);--indent:21px}
 #ft-contour .ft-app .pair.basics{grid-template-columns:repeat(3,minmax(0,1fr));--indent:clamp(10px,3.5vw,21px)}
 #ft-contour .ft-app .pair>*{min-width:0}
@@ -222,11 +223,11 @@ button,select{cursor:pointer}
 
  #ft-contour .ft-app .settings .choices{
   display:grid;grid-template-columns:minmax(180px,1fr) minmax(350px,1.55fr);
-  grid-template-rows:auto minmax(0,1.6fr) repeat(4,minmax(68px,1fr)) auto;align-items:center;column-gap:24px;
+  --row-gap:clamp(10px,3vh,32px);
+  grid-template-rows:auto repeat(4,58px) 1fr;align-items:center;gap:var(--row-gap) 24px;
   padding:20px 30px
  }
- #ft-contour .ft-app .settings .choices h2{grid-column:1/-1;grid-row:1}
- #ft-contour .ft-app .settings .choices::before{content:"";grid-column:1/-1;grid-row:2}
+ #ft-contour .ft-app .settings .choices h2{grid-column:1/-1;margin-bottom:calc(96px - var(--row-gap))}
  #ft-contour .ft-app .settings .choices h3{margin:0}
  #ft-contour .ft-app .settings .version{grid-column:1/-1;padding-top:12px}
 }
@@ -329,9 +330,10 @@ button,select{cursor:pointer}
  #ft-contour .ft-app form.main{gap:5px;padding-bottom:5px}
 }
 /* Editable values use the same typography as the corresponding result rows. */
-#ft-contour .ft-app form .surface{
+#ft-contour .ft-app form{
  --label-size:15px;--value-size:19px;--field-width:clamp(186px,60%,max(50%,285px))
 }
+#ft-contour .ft-app form .basics>*>span{font-size:var(--label-size)}
 #ft-contour .ft-app form .surface .measures{row-gap:15px;text-align:center}
 #ft-contour .ft-app form .surface .measure{cursor:text}
 #ft-contour .ft-app form .surface .measure .caption,#ft-contour .ft-app form .surface .line>span{
@@ -377,7 +379,7 @@ button,select{cursor:pointer}
  #ft-contour .ft-app .message{padding:20px}
 }
 @container(max-width:365px){
- #ft-contour .ft-app form .surface{--label-size:14px;--value-size:16px;--field-width:min(66%,170px)}
+ #ft-contour .ft-app form{--label-size:14px;--value-size:16px;--field-width:min(66%,170px)}
 }
 @media(min-width:760px){
  #ft-contour .ft-app form .surface .line{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}

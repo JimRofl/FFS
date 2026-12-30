@@ -68,18 +68,6 @@ window.PHRASES = {
       "On"
     ]
   },
-  "small_medium": {
-    "ru": [
-      "Тонкий",
-      "Средний",
-      "Широкий"
-    ],
-    "en": [
-      "Small",
-      "Medium",
-      "Large"
-    ]
-  },
   "kg_1": {
     "ru": "кг",
     "en": "kg"
@@ -333,20 +321,16 @@ window.PHRASES = {
     "en": " L"
   },
   "body_frame_index": {
-    "ru": "Индекс костного телосложения",
-    "en": "Body frame index"
+    "ru": "Индекс Гранта (r)",
+    "en": "Grant index (r)"
   },
   "body_frame": {
     "ru": "Тип телосложения",
     "en": "Body frame"
   },
   "frame_index": {
-    "ru": "ИКТ",
-    "en": "Frame index"
-  },
-  "frame": {
-    "ru": "Тип",
-    "en": "Frame"
+    "ru": "Индекс Гранта",
+    "en": "Grant index"
   },
   "waist_and_hips": {
     "ru": "Талия и бёдра",
@@ -596,46 +580,6 @@ window.PHRASES = {
     "ru": "Песочные часы",
     "en": "Hourglass"
   },
-  "heavy_broad_bones_and_a_large_rib_cage_a_powerful_structural_foun": {
-    "ru": "Тяжёлые, широкие кости, объёмная грудная клетка. Мощный силовой фундамент.",
-    "en": "Heavy, broad bones and a large rib cage. A powerful structural foundation."
-  },
-  "above_9_8": {
-    "ru": "Больше 9.8",
-    "en": "Above 9.8"
-  },
-  "above_10_2": {
-    "ru": "Больше 10.2",
-    "en": "Above 10.2"
-  },
-  "hypersthenic_large_frame": {
-    "ru": "Гиперстенический (ширококостный)",
-    "en": "Hypersthenic (large frame)"
-  },
-  "classic_proportions_an_ideal_balance_between_skeletal_frame_densi": {
-    "ru": "Классические пропорции. Идеальный баланс между плотностью костного каркаса и ростом.",
-    "en": "Classic proportions. An ideal balance between skeletal frame density and height."
-  },
-  "normosthenic_medium_frame": {
-    "ru": "Нормостенический (среднекостный)",
-    "en": "Normosthenic (medium frame)"
-  },
-  "slender_bones_narrow_shoulders_and_long_limbs_minimal_natural_ske": {
-    "ru": "Хрупкие кости, узкие плечи, длинные рычаги конечностей. Минимальная естественная масса скелета.",
-    "en": "Slender bones, narrow shoulders and long limbs. Minimal natural skeletal mass."
-  },
-  "below_8_8": {
-    "ru": "Меньше 8.8",
-    "en": "Below 8.8"
-  },
-  "below_9_2": {
-    "ru": "Меньше 9.2",
-    "en": "Below 9.2"
-  },
-  "asthenic_small_frame": {
-    "ru": "Астенический (тонкокостный)",
-    "en": "Asthenic (small frame)"
-  },
   "male": {
     "ru": "мужчины",
     "en": "male"
@@ -703,14 +647,6 @@ window.PHRASES = {
   "gain_weight": {
     "ru": "Набор веса",
     "en": "Gain weight"
-  },
-  "range_9_2_10_2": {
-    "ru": "9.2–10.2",
-    "en": "9.2–10.2"
-  },
-  "range_8_8_9_8": {
-    "ru": "8.8–9.8",
-    "en": "8.8–9.8"
   },
   "range_up_to_0_85_0_90": {
     "ru": "≤ 0,85–0,90",
@@ -815,13 +751,13 @@ window.PHRASES = {
       "Живот измеряется в самом широком месте.",
       "Талия измеряется в самом узком месте.",
       "Шея измеряется у основания.",
-      "Запястье измеряется на неактивной руке в самом узком месте."
+      "Измерьте правое запястье в самом узком месте между косточкой и кистью. Лента должна прилегать к коже без сдавливания."
     ],
     "en": [
       "Measure your abdomen at its widest point.",
       "Measure your waist at its narrowest point.",
       "Measure your neck at its base.",
-      "Measure your non-dominant wrist at its narrowest point."
+      "Measure your right wrist at the narrowest point between the wrist bone and the hand. Keep the tape snug without squeezing."
     ]
   },
   "sedentary_1_20_info": {
@@ -887,5 +823,25 @@ window.PHRASES = {
   "missing_option": {
     "ru": "{name} — выберите вариант.",
     "en": "{name} — select an option."
+  },
+  "grant_types": {
+    "ru": [
+      "Тонкокостный",
+      "Среднекостный",
+      "Ширококостный"
+    ],
+    "en": [
+      "Small",
+      "Medium",
+      "Large"
+    ]
+  },
+  "grant_formula": {
+    "ru": "Рост ÷ обхват запястья",
+    "en": "Height ÷ wrist circumference"
+  },
+  "grant_note": {
+    "ru": "Границы для вашего роста и пола показаны с шагом 0,1. Тип определён по индексу до округления. Возраст в расчёт не входит.",
+    "en": "Wrist ranges for your height and sex use 0.1 increments. The unrounded index determines your frame size. Age is not used."
   }
 };
