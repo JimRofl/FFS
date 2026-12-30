@@ -75,12 +75,29 @@ async function check(browser, width, height, hasTouch) {
   await click('settings');
   const titleGap=await page.locator('.choices h2').evaluate(el=>
     el.nextElementSibling.getBoundingClientRect().top-el.getBoundingClientRect().bottom);
-  assert.ok(Math.abs(titleGap-(width<760 && height<=800 ? 108 : 114))<1,'Settings gap '+titleGap);
+  assert.ok(Math.abs(titleGap-(width<760 && height<=800 ? 54 : 57))<1,'Settings gap '+titleGap);
   await click('settings');
   const labelSizes=await page.locator('.basics>*>span,.measure .caption,.picker>span')
     .evaluateAll(els=>els.map(el=>getComputedStyle(el).fontSize));
   assert.equal(labelSizes.length,11);
   assert.equal(new Set(labelSizes).size,1,'Data label sizes '+labelSizes);
+  // Roles share the whole type style, including controls with browser defaults.
+  async function sameType(selector,count) {
+    const styles=await page.locator(selector).evaluateAll(nodes=>nodes.map(node=>{
+      const s=getComputedStyle(node);
+      return [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing].join(' ');
+    }));
+    assert.equal(styles.length,count,selector);
+    assert.equal(new Set(styles).size,1,selector+' — '+[...new Set(styles)].join(' / '));
+  }
+  await page.evaluate(()=>document.fonts.ready);
+  await sameType('form .eyebrow,form .switch>span:first-child',3);
+  const parameters='.weightCaption,.basics>*>span,.measure .caption,.surface .line>span,'+
+    '.weightInput small,.basics b,.basics input,.measure input,.suffix,form select,#bodyfat';
+  await sameType(parameters,32);
+  assert.equal(await page.locator('.weightCaption').evaluate(el=>getComputedStyle(el).fontWeight),'700');
+  await sameType('.clearData,form .cta',2);
+  await sameType('.dock button',6);
   const frame=await page.locator('.ft-app').boundingBox();
   const wide=width>height||!hasTouch||width>=1100;
   assert.equal(frame.width,wide?Math.min(800,width):width);
@@ -114,6 +131,7 @@ async function check(browser, width, height, hasTouch) {
   await enter('weight','25',true);
   await enter('age','19',false);
   await warning('age', /Возраст.*от 20 до 100 лет/);
+  await sameType('.footnotes p,.activityHint,#error-age',6);
   await enter('age','20',true);
   await enter('age','',false);
   await enter('age','20.5',false);
@@ -131,6 +149,25 @@ async function check(browser, width, height, hasTouch) {
   await warning('height', /Рост.*от 100 до 250 см/);
 
   await click('preset');
+  // Compare the entire app to the six reference styles on Data.
+  const typeSamples=selectors=>page.evaluate(selectors=>selectors.flatMap((selector,index)=>
+    [...document.querySelectorAll(selector)].map(node=>{
+      const s=getComputedStyle(node);
+      return [index, [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing].join(' ')];
+    })),selectors);
+  const reference=await typeSamples(['#weight','.eyebrow','#age','.cta','.footnotes p:first-child','.dock button:first-child']);
+  assert.equal(reference.length,6);
+  for(const section of [1,2,3,4,5,'settings']){
+    await click(section);
+    const samples=await typeSamples([
+      '.big','.eyebrow,.switch,.main h2,.main h3,.main h4',
+      '.big small,.pair span,.pair b,.trio .caption,.trio b,.line>span,.line>b,.inside,.cal,.matrix>*',
+      '.cta,.choice button','.info p,.reference small,.inside small,.version,.points','.dock button'
+    ]);
+    for(const [index,style] of samples){
+      assert.equal(style,reference[index][1],section+' / style 0'+(index+1));
+    }
+  }
   await click(1);
   assert.match(await page.locator('.hero .big').innerText(),/9,25/);
   assert.match(await page.locator('.hero .pair').innerText(),/Ширококостный/);
@@ -162,6 +199,8 @@ async function check(browser, width, height, hasTouch) {
     return [rect('.fatEdit').top-rect('.activityHint').bottom, rect('#bodyfat').top-rect('.fatEdit').top-1];
   });
   assert.deepEqual(gaps,[44,44]);
+  await sameType('#weight,.weightLine>span',2);
+  await sameType(parameters,32);
   for (const id of ['weight','age','height','chest','waist','hips','neck','abdomen','wrist','bodyfat']) {
     const [min,max] = await page.locator('#'+id).evaluate(e => [Number(e.min),Number(e.max)]);
     await enter(id,String(max+1),false,'NumpadEnter');
