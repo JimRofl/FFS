@@ -781,8 +781,8 @@ window.PHRASES = {
     "en": "Very high activity — heavy physical labour or multiple intense training sessions each day."
   },
   "height_limit": {
-    "ru": "Рост должен быть от 3′ 3,4″ до 8′ 2,4″.",
-    "en": "Height must be between 3′ 3.4″ and 8′ 2.4″."
+    "ru": "Рост должен быть от 3′ 3″ до 8′ 2″.",
+    "en": "Height must be between 3′ 3″ and 8′ 2″."
   },
   "example_number": {
     "ru": "например, ",

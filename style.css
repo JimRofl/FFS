@@ -216,7 +216,7 @@ button,select{cursor:pointer}
  /* Account for the grid gap and the centered label in the first settings row. */
  #ft-contour .ft-app .settings .choices h2{
   grid-column:1/-1;
-  margin-bottom:calc(var(--title-gap) - var(--row-gap) - (var(--row-height) - 1lh) / 2)
+  margin-bottom:calc(var(--title-gap) - var(--row-gap) - (var(--row-height) - var(--label-size) * var(--label-leading)) / 2)
  }
  #ft-contour .ft-app .settings .choices h3{margin:0}
  #ft-contour .ft-app .settings .version{grid-column:1/-1;padding-top:12px}
@@ -225,7 +225,7 @@ button,select{cursor:pointer}
 #ft-contour .ft-app input[type=number]{appearance:textfield;-moz-appearance:textfield}
 #ft-contour .ft-app input::-webkit-inner-spin-button,#ft-contour .ft-app input::-webkit-outer-spin-button{appearance:none;margin:0}
 #ft-contour .ft-app .entry .weightInput{cursor:text}
-@container (max-width:400px) {
+@container (max-width:389px) {
   #ft-contour .ft-app .entry .weightInput{gap:4px}
 }
 #ft-contour .ft-app .weightLine{position:relative;display:inline-block;min-width:1.1em;max-width:55%;flex:none;overflow-wrap:normal}

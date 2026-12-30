@@ -3,15 +3,15 @@ const PRESET={age:44,sex:'male',height:185,weight:109,chest:117,hips:112,abdomen
 // min, max, placeholder, step
 const fields={
   age:[20,100,35,1],
-  height:[100,250,165,0.1],
-  weight:[25,350,65,0.1],
-  chest:[45,250,94,0.1],
-  hips:[45,250,100,0.1],
-  abdomen:[35,250,85,0.1],
-  waist:[35,220,78,0.1],
-  neck:[20,80,33,0.1],
-  wrist:[10,35,16,0.1],
-  bodyfat:[2,70,28,0.1]
+  height:[100,250,165,1],
+  weight:[25,350,65.5,0.1],
+  chest:[45,250,94,1],
+  hips:[45,250,100,1],
+  abdomen:[35,250,85,1],
+  waist:[35,220,78,1],
+  neck:[20,80,33,1],
+  wrist:[10,35,16.2,0.1],
+  bodyfat:[2,70,28,1]
 };
 const choices={
  sex:{male:'male_2',female:'female_2'},
@@ -25,17 +25,19 @@ function inputScale(id,imperial){
   if(!imperial || id==='bodyfat' || id==='age') return 1;
   return id==='weight'?KG_PER_LB:CM_PER_IN;
 }
-function displayNumber(value){
-  return Number(value.toFixed(1));
+// Input precision is independent of stored precision (including legacy data).
+function inputNumber(id,value,imperial){
+  const scaled=value/inputScale(id,imperial);
+  return fields[id][3]===1?Math.round(scaled):Number(scaled.toFixed(1));
 }
 function heightParts(cm){
   if(cm==null||cm==='')return ['',''];
-  const tenths=Math.round(cm/CM_PER_IN*10);
-  return [Math.floor(tenths/120),(tenths%120)/10];
+  const inches=inputNumber('height',cm,true);
+  return [Math.floor(inches/12),inches%12];
 }
 function limits(id,imperial){
-  const [min,max,,step]=fields[id],scale=inputScale(id,imperial);
-  return {min:displayNumber(min/scale),max:displayNumber(max/scale),step};
+  const [min,max,,step]=fields[id];
+  return {min:inputNumber(id,min,imperial),max:inputNumber(id,max,imperial),step};
 }
 function canonicalValue(id,value,imperial){
   if(value==='')return '';
@@ -48,10 +50,13 @@ function canonicalValue(id,value,imperial){
 }
 function valid(d){
  return d && Object.entries(choices).every(([key,options])=>Object.hasOwn(options,d[key]))
- && Object.entries(fields).every(([k,[min,max,,step]])=>{
+ && Object.entries(fields).every(([k,[min,max]])=>{
    if(k==='bodyfat' && (d[k]===''||d[k]==null))return true;
    const x=Number(d[k]);
-   return x>=min && x<=max && (!['age','bodyfat'].includes(k) || Math.abs(x/step-Math.round(x/step))<1e-7);
+   if(k==='age'&&!Number.isInteger(x))return false;
+   // Prior releases stored fat percentages to tenths.
+   if(k==='bodyfat'&&Math.abs(x*10-Math.round(x*10))>=1e-7)return false;
+   return x>=min && x<=max;
  });
 }
 function navyBF(sex,h,neck,hips,abdomen,waist){

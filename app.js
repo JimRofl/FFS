@@ -133,10 +133,8 @@ function render(){
        Object.entries(choices[id]).map(([v,name])=>'<option value="'+v+'" '+(String(raw)===v?'selected':'')+'>'+t(name)+'</option>').join('')+'</select></label>';
    }
    const {min,max,step}=limits(id,imperial);
-   const scale=inputScale(id,imperial);
-   const value=raw===''?'':displayNumber(raw/scale);
-   const example=fields[id][2];
-   const hint=id==='bodyfat'?t('hint_bodyfat'):Math.round(example/scale);
+   const value=raw===''?'':inputNumber(id,raw,imperial);
+   const hint=id==='bodyfat'?t('hint_bodyfat'):f(inputNumber(id,fields[id][2],imperial));
    const input='<input id="'+id+'" type="number" inputmode="'+(step===1?'numeric':'decimal')+'" min="'+min+'" max="'+max+'" step="'+step+'" placeholder="'+hint+'" value="'+value+'" '+(id==='bodyfat'?'':'required')+'>';
    if(id==='weight')return '<label class="big weightInput"><span class="weightLine">'+
      '<span aria-hidden="true">'+(value===''?hint:f(value))+'</span>'+input+'</span>'+
@@ -165,7 +163,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.14</div></section>';
+     '<div class="version">FitFatTest · FFS 1.15</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -175,7 +173,7 @@ function render(){
    const heightField=imperial?
      '<div class="stature"><span>'+height+' · ′ / ″</span><div>'+
      '<input id="feet" type="number" aria-label="'+height+' ('+t('ft')+')" min="3" max="8" step="1" placeholder="'+sampleFeet+'" inputmode="numeric" value="'+feet+'" required>'+
-     '<input id="inches" type="number" aria-label="'+height+' ('+t('inch')+')" min="0" max="11.9" step="0.1" placeholder="'+f(sampleInches)+'" inputmode="decimal" value="'+inches+'" required></div></div>':
+     '<input id="inches" type="number" aria-label="'+height+' ('+t('inch')+')" min="0" max="11" step="1" placeholder="'+f(sampleInches)+'" inputmode="numeric" value="'+inches+'" required></div></div>':
      field('height',height,cm);
    main='<section class="hero entry"><div class="lead">'+contour+'<div class="row between entryTitle">'+
      '<span class="row eyebrow">'+icon(0,18)+names[0]+'</span>'+

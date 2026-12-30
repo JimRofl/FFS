@@ -67,6 +67,15 @@ async function check(browser, width, height, hasTouch) {
     assert.equal(await page.locator('#sex').getAttribute('aria-pressed'),'false');
     assert.equal(await page.locator('form input,form select').evaluateAll(els=>els.every(e=>e.value==='')),true);
     assert.equal(await page.locator('form input').evaluateAll(els=>els.every(e=>!!e.placeholder)),true);
+    const en=await page.getAttribute('html','lang')==='en';
+    const imperial=await page.locator('#feet').count()>0;
+    const examples=await page.locator('form input').evaluateAll(nodes=>Object.fromEntries(nodes.map(e=>[e.id,e.placeholder])));
+    const decimal=n=>en?n:n.replace('.',',');
+    assert.equal(examples.weight,decimal(imperial?'144.4':'65.5'));
+    assert.equal(examples.wrist,decimal(imperial?'6.4':'16.2'));
+    for (const [id,text] of Object.entries(examples)) {
+      if(!['weight','wrist','bodyfat'].includes(id))assert.match(text,/^\d+$/,id);
+    }
     assert.equal(await page.locator('form [aria-invalid=true],form .reveal.on').count(),0);
     assert.equal(await page.evaluate(()=>localStorage.getItem('ffs.data')),null);
   }
@@ -92,10 +101,14 @@ async function check(browser, width, height, hasTouch) {
   }
   await page.evaluate(()=>document.fonts.ready);
   await sameType('form .eyebrow,form .switch>span:first-child',3);
-  const parameters='.weightCaption,.basics>*>span,.measure .caption,.surface .line>span,'+
-    '.weightInput small,.basics b,.basics input,.measure input,.suffix,form select,#bodyfat';
-  await sameType(parameters,32);
-  assert.equal(await page.locator('.weightCaption').evaluate(el=>getComputedStyle(el).fontWeight),'700');
+  const labels='.weightCaption,.basics>*>span,.measure .caption,.surface .line>span';
+  const parameters='.weightInput small,.basics b,.basics input,.measure input,.suffix,form select,#bodyfat';
+  await sameType(labels,13);
+  await sameType(parameters,19);
+  for(const [selector,size,weight] of [['.weightCaption',15,400],['#age',19,700]]){
+    const type=await page.locator(selector).evaluate(el=>[getComputedStyle(el).fontSize,getComputedStyle(el).fontWeight]);
+    assert.deepEqual(type,[size+'px',String(weight)]);
+  }
   await sameType('.clearData,form .cta',2);
   await sameType('.dock button',6);
   const frame=await page.locator('.ft-app').boundingBox();
@@ -114,6 +127,15 @@ async function check(browser, width, height, hasTouch) {
   await click('clear');
   await emptyForm();
   assert.equal(await page.getAttribute('#bodyfat','placeholder'),'если знаете');
+  for(const id of ['weight','wrist']){
+    const input=page.locator('#'+id);
+    const example=await input.getAttribute('placeholder');
+    await input.pressSequentially(example);
+    await input.press('Enter');
+    assert.equal(await input.inputValue(),example.replace(',','.'));
+  }
+  await click('clear');
+  await emptyForm();
   await calculate.click();
   assert.equal(await tab(),'0');
   assert.equal(await page.locator('form [aria-invalid=true]').count(),11);
@@ -149,19 +171,20 @@ async function check(browser, width, height, hasTouch) {
   await warning('height', /Рост.*от 100 до 250 см/);
 
   await click('preset');
-  // Compare the entire app to the six reference styles on Data.
+  // Compare the entire app to the seven reference styles on Data.
   const typeSamples=selectors=>page.evaluate(selectors=>selectors.flatMap((selector,index)=>
     [...document.querySelectorAll(selector)].map(node=>{
       const s=getComputedStyle(node);
       return [index, [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing].join(' ')];
     })),selectors);
-  const reference=await typeSamples(['#weight','.eyebrow','#age','.cta','.footnotes p:first-child','.dock button:first-child']);
-  assert.equal(reference.length,6);
+  const reference=await typeSamples(['#weight','.eyebrow','#age','.weightCaption','.cta','.footnotes p:first-child','.dock button:first-child']);
+  assert.equal(reference.length,7);
   for(const section of [1,2,3,4,5,'settings']){
     await click(section);
     const samples=await typeSamples([
-      '.big','.eyebrow,.switch,.main h2,.main h3,.main h4',
-      '.big small,.pair span,.pair b,.trio .caption,.trio b,.line>span,.line>b,.inside,.cal,.matrix>*',
+      '.big','.eyebrow,.switch,.main h2,.main h3:not(.choices h3),.main h4',
+      '.big small,.pair b,.trio b,.line>b,.inside,.cal,.matrix>b',
+      '.pair span,.trio .caption,.line>span,.matrix>span,.choices h3',
       '.cta,.choice button','.info p,.reference small,.inside small,.version,.points','.dock button'
     ]);
     for(const [index,style] of samples){
@@ -200,7 +223,8 @@ async function check(browser, width, height, hasTouch) {
   });
   assert.deepEqual(gaps,[44,44]);
   await sameType('#weight,.weightLine>span',2);
-  await sameType(parameters,32);
+  await sameType(labels,13);
+  await sameType(parameters,19);
   for (const id of ['weight','age','height','chest','waist','hips','neck','abdomen','wrist','bodyfat']) {
     const [min,max] = await page.locator('#'+id).evaluate(e => [Number(e.min),Number(e.max)]);
     await enter(id,String(max+1),false,'NumpadEnter');
@@ -208,6 +232,14 @@ async function check(browser, width, height, hasTouch) {
     await enter(id,String(min-1),false);
     await enter(id,String(min),true);
   }
+  for(const id of ['age','height','chest','hips','abdomen','waist','neck','bodyfat']){
+    const min=await page.locator('#'+id).evaluate(el=>Number(el.min));
+    await enter(id,String(min+0.5),false);
+    await warning(id,/целое число/);
+    await enter(id,String(min),true);
+  }
+  await enter('wrist','16.23',false);
+  await enter('wrist','16.2',true);
   await enter('bodyfat','',true);
   await enter('weight','107.11',false);
   await warning('weight', /знак после запятой/);
@@ -255,10 +287,12 @@ async function check(browser, width, height, hasTouch) {
   assert.equal(await page.evaluate(() => document.activeElement.id),'feet');
   assert.equal(await page.inputValue('#feet'),'5');
   assert.ok(await marked(page.locator('#feet')));
-  await warning('feet', /3′ 3,4″.*8′ 2,4″/);
+  await warning('feet', /3′ 3″.*8′ 2″/);
   await enter('feet','5',true);
   assert.equal(await attempted(),0);
-  await enter('inches','3.4',true);
+  await enter('inches','3.4',false);
+  await warning('inches',/целое число/);
+  await enter('inches','3',true);
   await click(0);
   const extra = page.locator('[data-card="0-1"]');
   if (await extra.getAttribute('aria-expanded') === 'false') await extra.click();
