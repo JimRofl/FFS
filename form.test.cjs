@@ -179,7 +179,8 @@ async function check(browser, width, height, hasTouch) {
     })),selectors);
   const reference=await typeSamples(['#weight','.eyebrow','#age','.weightCaption','.cta','.footnotes p:first-child','.dock button:first-child']);
   assert.equal(reference.length,7);
-  const tints=['#a8e3c8','#a8dfef','#bcd6f1','#e6c4e3','#cde5a4','#9edfd9'];
+  // Original palette in the order Data, Shape, Assessment, Composition, Nutrition, Summary.
+  const tints=['#ceefde','#d5eaf8','#dfe6ee','#e3edcc','#c9edeb','#f2dfef'];
   for(const section of [0,1,2,3,4,5,'settings']){
     await click(section);
     if(section!=='settings'){

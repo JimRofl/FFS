@@ -17,7 +17,7 @@ const paths=[
  '<path d="M20 4C10 4 4 7 5 14c1 6 9 6 12 1 2-3 2-7 3-11ZM4 21l9-10"/>'
 ];
 const icon=(n,size=21)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">'+paths[n]+'</svg>';
-const logo='<svg class="logo" viewBox="0 0 1089 249" role="img" aria-label="FitFatTest"><g fill="var(--logo)" transform="translate(-95.5 -62.2) scale(.364)"><path d="M474.345 170.667H676.329A85.33 85.33 0 0 1 676.329 341.337H482.618A49.617 49.617 0 0 0 433 391V768A85.33 85.33 0 0 1 262.341 768V382.671A212.005 212.005 0 0 1 474.345 170.667Z"/><path d="M475.95 441.66H597.44A85.33 85.33 0 0 1 597.44 612.32H475.95Z"/></g><text x="186" y="161" fill="currentColor" style="font:900 207px FTSN,sans-serif;letter-spacing:0">itFatTest</text></svg>';
+const logo='<svg class="logo" viewBox="0 0 1089 249" role="img" aria-label="FitFatTest"><g fill="var(--logo)" transform="translate(-95.5 -62.2) scale(.364)"><path d="M474.345 170.667H676.329A85.33 85.33 0 0 1 676.329 341.327H482.618A49.617 49.617 0 0 0 433 391V768A85.33 85.33 0 0 1 262.341 768V382.671A212.005 212.005 0 0 1 474.345 170.667Z"/><path d="M475.95 441.66H597.44A85.33 85.33 0 0 1 597.44 612.32H475.95Z"/></g><text x="186" y="161" fill="currentColor" style="font:900 207px FTSN,sans-serif;letter-spacing:0">itFatTest</text></svg>';
 const contour='<svg class="mesh" viewBox="0 0 360 220" preserveAspectRatio="none" fill="none" aria-hidden="true">'+Array.from({length:35},(_,i)=>{
  const x=182+5.8*i;
  return '<path d="M'+x+' -30 C'+(x+54)+' '+(70-i*3)+' '+(x-42)+' '+(105-i*2)+' '+(x+60)+' '+(109-i*.6)+' S'+(396+i*3)+' '+(143+i*5)+' '+(369+i*2)+' 250" stroke="var(--lime)" stroke-width=".85" opacity="'+(.16+Math.sin(i*.105)*.33)+'"/>';
@@ -174,7 +174,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.33</div></section>';
+     '<div class="version">FitFatTest · FFS 1.34</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
