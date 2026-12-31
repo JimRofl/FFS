@@ -100,7 +100,7 @@ async function check(browser, width, height, hasTouch) {
     assert.equal(new Set(styles).size,1,selector+' — '+[...new Set(styles)].join(' / '));
   }
   await page.evaluate(()=>document.fonts.ready);
-  await sameType('form .eyebrow,form .switch>span:first-child',3);
+  await sameType('form .switch>span:first-child',2);
   const labels='.weightCaption,.basics>*>span,.measure .caption,.surface .line>span';
   const parameters='.weightInput small,.basics b,.basics input,.measure input,.suffix,form select,#bodyfat';
   await sameType(labels,13);
@@ -171,19 +171,37 @@ async function check(browser, width, height, hasTouch) {
   await warning('height', /Рост.*от 100 до 250 см/);
 
   await click('preset');
-  // Compare the entire app to the seven reference styles on Data.
+  // Compare the entire app to the shared reference styles on Data.
   const typeSamples=selectors=>page.evaluate(selectors=>selectors.flatMap((selector,index)=>
     [...document.querySelectorAll(selector)].map(node=>{
       const s=getComputedStyle(node);
       return [index, [s.fontFamily,s.fontSize,s.fontWeight,s.lineHeight,s.letterSpacing].join(' ')];
     })),selectors);
-  const reference=await typeSamples(['#weight','.eyebrow','#age','.weightCaption','.cta','.footnotes p:first-child','.dock button:first-child']);
-  assert.equal(reference.length,7);
+  const reference=await typeSamples(['#weight','form .entry + .surface .switch','#age','.weightCaption','.cta','.footnotes p:first-child','.dock button:first-child','.pageTitle']);
+  assert.equal(reference.length,8);
   // Original palette in the order Data, Shape, Assessment, Composition, Nutrition, Summary.
-  const tints=['#ceefde','#d5eaf8','#dfe6ee','#e3edcc','#c9edeb','#f2dfef'];
+  const tints=['#ceefde','#d5eaf8','#dfe6ee','#e3edcc','#f2dfef','#c9edeb'];
+  const titles=['Данные','Форма тела','Оценка тела','Состав Тела','КБЖУ','Итог'];
+  const captions=['Текущий вес','','','Процент Жира','Суточная калорийность','Ваш нормальный вес'];
   for(const section of [0,1,2,3,4,5,'settings']){
     await click(section);
+    assert.equal(await page.locator('[data-act="preset"]').count(),section===0?1:0);
+    assert.equal(await page.locator('.logo,.hero .eyebrow').count(),0);
     if(section!=='settings'){
+      assert.equal(await page.locator('.pageTitle').innerText(),titles[section]);
+      assert.equal(await page.locator('.top .tabIcon svg').count(),1);
+      assert.equal((await page.locator('.hero .leadCaption').allTextContents()).join(''),captions[section]);
+      const layout=await page.evaluate(()=>{
+        const css=selector=>getComputedStyle(document.querySelector(selector));
+        return [parseFloat(css('.pageTitle').fontSize),parseFloat(css('.surface .switch').fontSize),
+          document.querySelector('.lead').offsetHeight];
+      });
+      assert.equal(layout[0],layout[1]*1.25);
+      assert.ok(Math.abs(layout[2]-(width<760?174:198))<=1,'Lead height on tab '+section+' = '+layout[2]);
+      if(section===4){
+        assert.deepEqual(await page.locator('.hero .pair span').allTextContents(),['Цель','Суточная активность']);
+        assert.deepEqual(await page.locator('.hero .pair b').allTextContents(),['Снижение веса','Лёгкая']);
+      }
       const appearance=await page.evaluate(()=>{
         const bg=selector=>getComputedStyle(document.querySelector(selector)).backgroundColor;
         const cards=[...document.querySelectorAll('.main > section')];
@@ -216,10 +234,10 @@ async function check(browser, width, height, hasTouch) {
     }
     if(section===0)continue;
     const samples=await typeSamples([
-      '.big','.eyebrow,.switch,.main h2,.main h3:not(.choices h3),.main h4',
+      '.big','.surface .switch,.main h2,.main h3:not(.choices h3),.main h4',
       '.big small,.pair b,.trio b,.line>b,.inside,.cal,.matrix>b',
-      '.pair span,.trio .caption,.line>span,.matrix>span,.choices h3',
-      '.cta,.choice button','.info p,.info li,.info li *,.reference small,.inside small,.version,.points','.dock button'
+      '.leadCaption,.pair span,.trio .caption,.line>span,.matrix>span,.choices h3',
+      '.cta,.choice button','.info p,.info li,.info li *,.reference small,.inside small,.version,.points','.dock button','.pageTitle'
     ]);
     for(const [index,style] of samples){
       assert.equal(style,reference[index][1],section+' / style 0'+(index+1));
@@ -268,7 +286,7 @@ async function check(browser, width, height, hasTouch) {
   const checkAssessment=async (name,label,range,count)=>{
     await click(2);
     const hero=page.locator('.main>.hero');
-    assert.equal(await hero.locator('.eyebrow').innerText(),name);
+    assert.equal(await page.locator('.pageTitle').innerText(),name);
     assert.equal(await hero.locator('.pair > div').count(),1);
     assert.equal(await hero.locator('.pair b').innerText(),label);
     assert.equal(await page.locator('.main > section').count(),3);
@@ -374,7 +392,7 @@ async function check(browser, width, height, hasTouch) {
   await calculate.press('Enter');
   assert.equal(await tab(),'1');
   const lead=page.locator('.main>.hero');
-  assert.equal(await lead.locator('.eyebrow').innerText(),'Форма тела');
+  assert.equal(await page.locator('.pageTitle').innerText(),'Форма тела');
   assert.equal(await lead.locator('button,.indicator,.reveal').count(),0);
   assert.equal(await lead.locator('.pair>div').count(),1);
   assert.equal(await lead.locator('.pair span').innerText(),'Тип телосложения');
@@ -480,6 +498,8 @@ async function check(browser, width, height, hasTouch) {
     assert.match(await page.locator('.frameDetails .match').innerText(),/Medium/);
     await grantRanges(['11.0 and above','10.1–11.0','Less than 10.1']);
     await checkAssessment('Body assessment','Healthy range','0.42–0.49',7);
+    await click(4);
+    assert.deepEqual(await page.locator('.hero .pair b').allTextContents(),['Maintain weight','Light']);
     assert.ok(await page.evaluate(()=>localStorage.getItem('ffs.data')));
     await click(0);
     if(action==='preset')await click('preset');
@@ -494,6 +514,21 @@ async function check(browser, width, height, hasTouch) {
   }
   if(width===390){
     await click('preset');
+    const swipe=dx=>page.evaluate(dx=>{
+      const start=document.querySelector('.main .big');
+      const finger=x=>new Touch({identifier:0,target:start,clientX:x,clientY:130});
+      start.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[finger(190)]}));
+      start.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,touches:[finger(190+dx)]}));
+      start.dispatchEvent(new TouchEvent('touchend',{bubbles:true,changedTouches:[finger(190+dx)]}));
+      return document.querySelector('.dockMark').getAnimations().length;
+    },dx);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    assert.equal(await swipe(-130),1);
+    assert.equal(await tab(),'1');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    assert.equal(await swipe(130),0);
+    assert.equal(await tab(),'0');
+    await page.emulateMedia({reducedMotion:'no-preference'});
     const table=page.locator('.assessmentTable');
     const visibleRows=()=>table.locator('.reference:not([inert] *)').allTextContents();
     for(const female of [false,true]){

@@ -23,8 +23,8 @@ window.PHRASES = {
       "Данные",
       "Форма тела",
       "Оценка тела",
-      "Состав тела",
-      "Питание",
+      "Состав Тела",
+      "КБЖУ",
       "Итог"
     ],
     "en": [
@@ -108,9 +108,17 @@ window.PHRASES = {
     "ru": "Текущий вес",
     "en": "Current weight"
   },
-  "your_ideal_weight": {
-    "ru": "Ваш идеальный вес",
-    "en": "Your ideal weight"
+  "normal_weight": {
+    "ru": "Ваш нормальный вес",
+    "en": "Your normal weight"
+  },
+  "fat_caption": {
+    "ru": "Процент Жира",
+    "en": "Body fat percentage"
+  },
+  "daily_activity": {
+    "ru": "Суточная активность",
+    "en": "Daily activity"
   },
   "to_target": {
     "ru": "До цели",

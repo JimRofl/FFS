@@ -17,7 +17,6 @@ const paths=[
  '<path d="M20 4C10 4 4 7 5 14c1 6 9 6 12 1 2-3 2-7 3-11ZM4 21l9-10"/>'
 ];
 const icon=(n,size=21)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">'+paths[n]+'</svg>';
-const logo='<svg class="logo" viewBox="0 0 1089 249" role="img" aria-label="FitFatTest"><g fill="var(--logo)" transform="translate(-95.5 -62.2) scale(.364)"><path d="M474.345 170.667H676.329A85.33 85.33 0 0 1 676.329 341.327H482.618A49.617 49.617 0 0 0 433 391V768A85.33 85.33 0 0 1 262.341 768V382.671A212.005 212.005 0 0 1 474.345 170.667Z"/><path d="M475.95 441.66H597.44A85.33 85.33 0 0 1 597.44 612.32H475.95Z"/></g><text x="186" y="161" fill="currentColor" style="font:900 207px FTSN,sans-serif;letter-spacing:0">itFatTest</text></svg>';
 const contour='<svg class="mesh" viewBox="0 0 360 220" preserveAspectRatio="none" fill="none" aria-hidden="true">'+Array.from({length:35},(_,i)=>{
  const x=182+5.8*i;
  return '<path d="M'+x+' -30 C'+(x+54)+' '+(70-i*3)+' '+(x-42)+' '+(105-i*2)+' '+(x+60)+' '+(109-i*.6)+' S'+(396+i*3)+' '+(143+i*5)+' '+(369+i*2)+' 250" stroke="var(--lime)" stroke-width=".85" opacity="'+(.16+Math.sin(i*.105)*.33)+'"/>';
@@ -71,6 +70,8 @@ function resetData(usePreset){
  }
 }
 function render(){
+ const previous=a.dataset.tab;
+ const from=a.querySelector('.dockMark')?.getBoundingClientRect().left;
  const en=s.lang;
  const t=phrase, imperial=s.units===1;
  document.documentElement.lang=en?'en':'ru';
@@ -93,13 +94,21 @@ function render(){
  const names=t('my_data_body_shape');
  const btn=(action,html,cl,label='')=>'<button type="button" class="cursor-interaction '+cl+'" data-act="'+action+'"'+(label?' aria-label="'+label+'"':'')+'>'+html+'</button>';
 
- const head='<div class="top row">'+'<div class="brand">'+logo+btn('preset','','preset',s.sample?t('clear_data'):t('use_sample_data'))+'</div>'+btn('settings',icon(s.settings?11:6,23),'util',s.settings?t('close_3'):t('settings'))+'</div>';
- const dock='<nav class="dock" aria-label="'+t('screens')+'">'+tab.map((label,i)=>'<button type="button" class="cursor-interaction" data-act="'+i+'" aria-label="'+names[i]+'" aria-pressed="'+(s.tab===i&&!s.settings)+'"><span>'+icon(i,21)+'</span>'+label+'</button>').join('')+'</nav>';
+ const tabIcon=icon(s.tab,25);
+ const badge=s.tab===0?btn('preset',tabIcon,'tabIcon preset',s.sample?t('clear_data'):t('use_sample_data')):
+   '<span class="tabIcon">'+tabIcon+'</span>';
+ const title=s.settings?'':badge+'<h1 class="pageTitle">'+names[s.tab]+'</h1>';
+ const head='<header class="top row">'+title+btn('settings',icon(s.settings?11:6,23),'util',s.settings?t('close_3'):t('settings'))+'</header>';
+ const dock='<nav class="dock" aria-label="'+t('screens')+'">'+tab.map((label,i)=>{
+   const active=s.tab===i&&!s.settings;
+   return '<button type="button" class="cursor-interaction" data-act="'+i+'" aria-label="'+names[i]+'" aria-pressed="'+active+'"><span>'+
+     (active?'<i class="dockMark" aria-hidden="true"></i>':'')+icon(i,21)+'</span>'+label+'</button>';
+ }).join('')+'</nav>';
  function pair(a,b,c,d){return '<div class="pair"><div><span>'+a+'</span><b>'+b+'</b></div><div><span>'+c+'</span><b>'+d+'</b></div></div>'}
 
  a.style.setProperty('--line-tone',ui.lines?'1':'0');
  const cm=imperial?' '+t('inch'):t('cm'),kcal=' '+cal;
- const wt=t('current_weight_4'),goal=t('your_ideal_weight'),delta=t('to_target');
+ const wt=t('current_weight_4'),goal=t('normal_weight'),delta=t('to_target');
  const height=t('height'),waist=t('waist'),hips=t('hips'),wrist=t('wrist');
  const lean=t('lean_mass'),fat=t('fat_mass'),bf=t('body_fat_5');
  const protein=t('protein_6'),lipid=t('fat_7'),carb=t('carbs'),fibre=t('fibre_8'),water=t('water_9');
@@ -117,20 +126,20 @@ function render(){
  const trio=rows=>'<div class="trio">'+rows.map(([label,x])=>'<div><span class="caption">'+label+'</span><b>'+x+'</b></div>').join('')+'</div>';
  const group=(segments,marker,left,right)=>'<div class="bands" aria-hidden="true">'+segments.map(n=>'<span class="'+(n<0?'good':'')+'" style="flex:'+Math.abs(n)+'"></span>').join('')+'<i style="left:'+marker+'%"></i></div><div class="points"><span>'+left+'</span><span>'+right+'</span></div>';
  let seq=0;
- function disclosure(label,ico=null,count=1){
+ function disclosure(label,lead=false,count=1){
    const key=s.tab+'-'+seq++,open=s.open.includes(key);
    const ids=Array.from({length:count},(_,i)=>'ct-detail-'+key+(count>1?'-'+i:''));
-   const mark=ico!==null?'<span class="row eyebrow">'+icon(ico,18)+label+'</span>':'<span>'+label+'</span>';
+   const mark='<span'+(lead?' class="leadCaption"':'')+'>'+label+'</span>';
    const toggle='<button type="button" class="switch cursor-interaction" data-card="'+key+'" aria-expanded="'+open+'" id="ct-btn-'+key+'" aria-controls="'+ids.join(' ')+'">'+mark+'<span class="indicator">'+icon(7,19)+'</span></button>';
    const panel=(body,i=0)=>'<div class="reveal'+(open?' on':'')+'" id="'+ids[i]+'" aria-labelledby="ct-btn-'+key+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div>'+body+'</div></div>';
    return {toggle,panel};
  }
- function card(label,brief,body,ico=null){
-   const {toggle,panel}=disclosure(label,ico),lead=ico!==null;
+ function card(label,brief,body,lead=false){
+   const {toggle,panel}=disclosure(label,lead);
    return '<section class="'+(lead?'hero':'surface')+'"><div class="'+(lead?'lead':'short')+'">'+(lead?contour:'')+toggle+brief+'</div>'+panel('<div class="info">'+body+'</div>')+'</section>';
  }
  const metric=(n,unit)=>'<div class="big">'+n+'<small>'+unit+'</small></div>';
- const hero=(name,n,unit,values,body,ico,note='')=>card(name,metric(n,unit)+pair(...values)+(note?'<div class="note">'+note+'</div>':''),body,ico);
+ const hero=(label,n,unit,values,body)=>card(label,metric(n,unit)+pair(...values),body,true);
  const field=(id,label,unit='')=>{
    const raw=draft[id]??'';
    if(choices[id]){
@@ -141,10 +150,10 @@ function render(){
    const {min,max,step}=limits(id,imperial);
    const value=raw===''?'':inputNumber(id,raw,imperial);
    const hint=id==='bodyfat'?t('hint_bodyfat'):f(inputNumber(id,fields[id][2],imperial));
-   const input='<input id="'+id+'" type="number" inputmode="'+(step===1?'numeric':'decimal')+'" min="'+min+'" max="'+max+'" step="'+step+'" placeholder="'+hint+'" value="'+value+'" '+(id==='bodyfat'?'':'required')+'>';
+   const input='<input id="'+id+'" type="number" '+(id==='weight'?'aria-labelledby="weightCaption" ':'')+' inputmode="'+(step===1?'numeric':'decimal')+'" min="'+min+'" max="'+max+'" step="'+step+'" placeholder="'+hint+'" value="'+value+'" '+(id==='bodyfat'?'':'required')+'>';
    if(id==='weight')return '<label class="big weightInput"><span class="weightLine">'+
      '<span aria-hidden="true">'+(value===''?hint:f(value))+'</span>'+input+'</span>'+
-     '<small>'+weightUnit+'</small><span class="weightCaption">'+wt+'</span></label>';
+     '<small>'+weightUnit+'</small></label>';
    if(id==='age'||id==='height')return '<label><span>'+label+(unit?' · '+unit.trim():'')+'</span>'+input+'</label>';
    if(id==='bodyfat')return '<label class="line full fatEdit"><span>'+label+',&nbsp;%</span>'+input+'</label>';
    return '<label class="measure"><span class="caption">'+label+'</span><b>'+
@@ -154,10 +163,14 @@ function render(){
  const grid=body=>'<div class="trio measures">'+body+'</div>';
  const ref=(x,y,selected,desc='')=>'<div class="reference'+(selected?' match':'')+'">'+line(x,y)+(desc?'<small>'+desc+'</small>':'')+'</div>';
  const empty=(name,txt)=>'<section class="surface empty">'+h(name)+p(txt)+'</section>';
- const heading=(name,content='')=>'<section class="hero"><div class="lead'+(content?'':' pending')+'">'+contour+
-   '<h2 class="row eyebrow'+(content?' entryTitle':'')+'">'+icon(s.tab,18)+name+'</h2>'+content+'</div></section>';
- const emptyHero=(name,txt)=>heading(name)+'<section class="surface message">'+p(txt)+'</section>';
- const indexHeading=(value,unit,label,status)=>heading(names[s.tab],metric(value,unit)+
+ const heading=(content)=>'<section class="hero"><div class="lead">'+contour+content+'</div></section>';
+ const emptyHero=txt=>{
+   const caption=['','','',t('fat_caption'),energy,goal][s.tab];
+   const unit=['',t('frame_index'),t('whtr_index'),'%',cal,weightUnit][s.tab];
+   return heading((caption?'<span class="leadCaption">'+caption+'</span>':'')+metric('—',unit))+
+     '<section class="surface message">'+p(txt)+'</section>';
+ };
+ const indexHeading=(value,unit,label,status)=>heading(metric(value,unit)+
    '<div class="pair"><div><span>'+label+'</span><b>'+status+'</b></div></div>');
  function indexInfo(className,title,brief,more){
    const {toggle,panel}=disclosure(title);
@@ -174,7 +187,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.34</div></section>';
+     '<div class="version">FitFatTest · FFS 1.35</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -187,7 +200,7 @@ function render(){
      '<input id="inches" type="number" aria-label="'+height+' ('+t('inch')+')" min="0" max="11" step="1" placeholder="'+f(sampleInches)+'" inputmode="numeric" value="'+inches+'" required></div></div>':
      field('height',height,cm);
    main='<section class="hero entry"><div class="lead">'+contour+'<div class="row between entryTitle">'+
-     '<span class="row eyebrow">'+icon(0,18)+names[0]+'</span>'+
+     '<label for="weight" class="leadCaption weightCaption" id="weightCaption">'+wt+'</label>'+
      btn('clear',t('clear_data'),'clearData')+'</div>'+
      field('weight',wt)+'<div class="pair basics">'+sexControl+field('age',t('age'))+heightField+'</div></div></section>'+
      card(t('measurements'),grid(field('chest',chest,cm)+field('waist',waist,cm)+field('hips',hips,cm)+
@@ -198,7 +211,7 @@ function render(){
        field('bodyfat',known,'%'))+
     '<button class="cta" type="submit">'+t('calculate_results')+icon(8,19)+'</button>';
  }else if(!result){
-   main=emptyHero(names[s.tab],t('complete_your_data_and_tap_calculate_results_'))+next(0,names[0]);
+   main=emptyHero(t('complete_your_data_and_tap_calculate_results_'))+next(0,names[0]);
  }else{
   const r=result,male=r.sex==='male',z=r.summary;
   const noFat=t('the_tape_estimate_needs_suitable_measurements');
@@ -230,8 +243,8 @@ function render(){
      p(t('at_constant_lean_mass')+' · '+mass(r.lean)+' ÷ (1 − '+f(z.midpoint)+'%) ≈ '+mass(z.target))+
      p(t('an_estimate_based_on_the_app_chart'));
     const change=z.status==='healthy'?t('in_range'):(z.status==='above'?icon(9,16):'↑ ')+mass(z.delta);
-    main=hero(goal,weightNumber(z.target),weightUnit,[wt,mass(r.w),z.status==='healthy'?chart:delta,change],targetDetail,10);
-   }else main=emptyHero(goal,r.age>=80?out:noFat);
+    main=hero(goal,weightNumber(z.target),weightUnit,[wt,mass(r.w),z.status==='healthy'?chart:delta,change],targetDetail);
+   }else main=emptyHero(r.age>=80?out:noFat);
    if(r.bf==null)main+=next(0,names[0]);
    else main+=card(names[3],split,source)+
     (r.calories?card(intake,'<div class="cal">'+num(r.calories)+' <small>'+cal+'</small></div>'+shares+macros,calorieDetail+line(water,volume(r.water))+line(fibre,grams(r.fiber))):empty(intake,noDiet));
@@ -245,7 +258,7 @@ function render(){
                         (ix===2&&Number(index.toFixed(precision))>=low)))precision++;
  const shown=f(index.toFixed(precision));
  const types=t('grant_types'),descriptions=t('grant_descriptions');
- const {toggle,panel}=disclosure(t('grant_table'),null,types.length);
+ const {toggle,panel}=disclosure(t('grant_table'),false,types.length);
  const rows=types.map((name,i)=>
    '<div class="reference'+(ix===i?' match':'')+'" aria-current="'+(ix===i)+'">'+
    line(name,indexLimits[i])+
@@ -260,7 +273,7 @@ function render(){
   const compactSize=3;
   // Center the selected row unless the window reaches either end of the scale.
   const start=Math.max(0,Math.min(current-1,rows.length-compactSize));
-  const {toggle,panel}=disclosure(t('whtr_table'),null,rows.length-compactSize);
+  const {toggle,panel}=disclosure(t('whtr_table'),false,rows.length-compactSize);
   let panelIndex=0;
   const table=rows.map(({label,range,selected},i)=>{
     const row=ref(label,range,selected);
@@ -272,9 +285,9 @@ function render(){
       '<h4>'+t('whtr_heading')+'</h4><ul>'+
       t('whtr_points').map(point=>'<li>'+point+'</li>').join('')+'</ul>');
  }else if(s.tab===3){
-  if(r.bf===null)main=emptyHero(names[3],noFat)+next(0,names[0]);
+  if(r.bf===null)main=emptyHero(noFat)+next(0,names[0]);
   else{
-   main=hero(bf,round(r.bf),'%',[lean,mass(r.lean),fat,mass(r.fat)],source,3)+
+   main=hero(t('fat_caption'),round(r.bf),'%',[lean,mass(r.lean),fat,mass(r.fat)],source)+
     card(t('weight_breakdown'),split,line(wt,mass(r.w))+p(t('lean_mass_includes_muscle_bones_water_and_int'))+line(lean,round(100-r.bf)+'%'));
    if(z){
     const {ageIndex,edges}=fatScale(r);
@@ -286,15 +299,20 @@ function render(){
    }else main+=empty(chart,out);
   }
  }else if(s.tab===4){
-  if(!r.calories)main=emptyHero(energy,noDiet)+next(0,names[0]);
+  if(!r.calories)main=emptyHero(noDiet)+next(0,names[0]);
   else{
    const maintenance=Math.round(r.tdee/10)*10;
    const diff=r.calories-maintenance;
-   const detailsKcal=lines([[t('resting_energy'),num(r.bmr)+kcal],[activity,f(r.factor)],[t('goal_adjustment'),Math.round((r.multiplier-1)*100)+'%']])+
+   const detailsKcal=lines([
+     [t('maintenance'),num(maintenance)+kcal],
+     [t('difference_18'),(diff>0?'+':diff<0?'−':'')+num(Math.abs(diff))+kcal],
+     [t('resting_energy'),num(r.bmr)+kcal],[activity,f(r.factor)],[t('goal_adjustment'),Math.round((r.multiplier-1)*100)+'%']
+   ])+
      h('Katch–McArdle')+p('370 + '+f(21.6)+' × '+metricMass(r.lean)+' ≈ '+num(r.bmr)+kcal)+p(num(r.bmr)+' × '+f(r.factor)+' × '+f(r.multiplier)+' ≈ '+num(r.calories)+kcal)+
      p(t('estimates_are_rounded_to_the_nearest_ten_calo'))+
      (r.calories<1200?p(t("calculated_calories_are_very_low_do_not_treat_this_as_a_prescript")):'');
-   main=hero(energy,num(r.calories),cal,[t('maintenance'),num(maintenance)+kcal,t('difference_18'),(diff>0?'+':diff<0?'−':'')+num(Math.abs(diff))+kcal],detailsKcal,4)+
+   const plan=[dest,t(choices.goal[r.goal]),t('daily_activity'),t(choices.activity[r.factor])];
+   main=hero(energy,num(r.calories),cal,plan,detailsKcal)+
     card(t('macronutrients'),'<div style="margin-top:16px">'+shares+'</div>'+macros,calorieDetail)+
     card(t('water_and_fibre'),line(water,volume(r.water))+line(fibre,grams(r.fiber)),
       p(water+' · '+metricMass(r.w)+' × 30 '+t('ml')+'/'+kg+' ≈ '+volume(r.water))+
@@ -305,6 +323,7 @@ function render(){
  }
  const tag=!s.settings&&s.tab===0?'form':'main';
  a.innerHTML=head+'<'+tag+' class="main'+(s.settings?' settings':'')+'">'+main+'</'+tag+'>'+dock;
+ if(previous!==undefined&&previous!==a.dataset.tab)animateTab(previous,from);
  const form=a.querySelector('form');
  if(form){
    form.classList.toggle('attempted',s.attempted);
@@ -518,6 +537,37 @@ a.addEventListener('invalid',e=>{
  const first=field.form.querySelector('[data-rejected]')||field.form.querySelector('input:invalid,select:invalid');
  if(field===first){field.focus();showHint(field)}
 },true);
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function motion(node,frames,duration,delay=0){
+ if(!node?.animate||reduceMotion.matches)return;
+ node.animate(frames,{duration,delay,easing:'cubic-bezier(.2,.78,.26,1)',fill:'backwards'});
+}
+function animateTab(previous,from){
+ if(reduceMotion.matches)return;
+ const dx=Math.sign(s.tab-Number(previous))||0;
+ const shift=dx*Math.min(76,a.clientWidth*.14);
+ motion(a.querySelector('.pageTitle'),[
+   {opacity:0,transform:'translateX('+shift/2+'px)'},{opacity:1,transform:'none'}
+ ],265);
+ motion(a.querySelector('.tabIcon svg'),[
+   {transform:'rotate('+(-dx*18)+'deg) scale(.72)'},{transform:'scale(1.09)',offset:.7},{transform:'none'}
+ ],340);
+ const cards=a.querySelectorAll('.main > section,.main > .cta');
+ cards.forEach((card,i)=>motion(card,[
+   {opacity:.25,transform:'translate('+shift+'px,'+(dx?0:9)+'px)'},
+   {opacity:1,transform:'none'}
+ ],300,i*32));
+ const mark=a.querySelector('.dockMark');
+ if(!mark||from==null)return;
+ const distance=from-mark.getBoundingClientRect().left;
+ motion(mark,[
+   {transform:'translateX('+distance+'px)'},
+   {transform:'translateX('+distance*.5+'px) scale(1.48,.83)',offset:.33},
+   {transform:'translateX('+dx*3+'px) scale(.93,1.06)',offset:.78},
+   {transform:'none'}
+ ],390);
+ motion(mark.nextElementSibling,[{transform:'scale(.85)'},{transform:'translateY(-3px) scale(1.13)'},{transform:'none'}],375);
+}
 function switchTab(tab){
  if(tab!==s.tab||s.settings)s.open=[];
  s.tab=tab;s.settings=false;
@@ -552,7 +602,9 @@ a.addEventListener('click',e=>{
   const id=card.dataset.card;
   if(s.open.includes(id))s.open=s.open.filter(x=>x!==id);
   else s.open.push(id);
-  syncCards();return;
+  syncCards();
+  motion(card.querySelector('.indicator'),[{transform:'scale(.86)'},{transform:'scale(1.12)'},{transform:'none'}],320);
+  return;
  }
  const b=e.target.closest('[data-act]');if(!b)return;
  const v=b.dataset.act;
@@ -576,16 +628,33 @@ a.addEventListener('click',e=>{
 });
 let touch;
 a.addEventListener('touchstart',e=>{
- touch=e.touches.length===1 && !e.target.closest('button,input,select,label,nav')?e.touches[0]:null;
-},{passive:true});
-a.addEventListener('touchcancel',()=>{touch=null});
-a.addEventListener('touchend',e=>{
- if(!touch||s.settings||!result)return;
- const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+ if(touch)touch.page.style.removeProperty('transform');
  touch=null;
- const tab=s.tab+(dx<0?1:-1);
- if(Math.abs(dx)>65&&Math.abs(dx)>1.7*Math.abs(dy)&&tab>=0&&tab<6)go(tab);
+ if(e.touches.length!==1||s.settings||!result||e.target.closest('input,select,nav,.top,button:not(.switch)'))return;
+ const {clientX:x,clientY:y}=e.touches[0];
+ touch={x,y,page:a.querySelector('.main'),shift:0};
 },{passive:true});
+a.addEventListener('touchmove',e=>{
+ if(!touch||reduceMotion.matches||!e.touches.length)return;
+ const dx=e.touches[0].clientX-touch.x,dy=e.touches[0].clientY-touch.y;
+ if(!touch.shift&&Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){touch=null;return}
+ if(!touch.shift&&(Math.abs(dx)<10||Math.abs(dx)<1.7*Math.abs(dy)))return;
+ const edge=(s.tab===0&&dx>0)||(s.tab===5&&dx<0);
+ touch.shift=Math.tanh(dx/150)*(edge?16:66);
+ touch.page.style.transform='translateX('+touch.shift+'px)';
+},{passive:true});
+function endSwipe(e){
+ if(!touch)return;
+ const {page,x,y,shift}=touch;
+ touch=null;
+ page.style.removeProperty('transform');
+ const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
+ const tab=s.tab+(dx<0?1:-1);
+ if(e.type==='touchend'&&page.isConnected&&Math.abs(dx)>65&&Math.abs(dx)>1.7*Math.abs(dy)&&tab>=0&&tab<6)go(tab);
+ else if(shift)motion(page,[{transform:'translateX('+shift+'px)'},{transform:'none'}],230);
+}
+a.addEventListener('touchcancel',endSwipe,{passive:true});
+a.addEventListener('touchend',endSwipe,{passive:true});
 /* Quiet, locally synthesized sounds: no downloads and no voice. */
 let audioContext;
 function unlockAudio() {
