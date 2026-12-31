@@ -179,8 +179,28 @@ async function check(browser, width, height, hasTouch) {
     })),selectors);
   const reference=await typeSamples(['#weight','.eyebrow','#age','.weightCaption','.cta','.footnotes p:first-child','.dock button:first-child']);
   assert.equal(reference.length,7);
-  for(const section of [1,2,3,4,5,'settings']){
+  for(const section of [0,1,2,3,4,5,'settings']){
     await click(section);
+    if(section!=='settings'){
+      const colors=await page.locator('.switch').evaluateAll(buttons=>buttons.map(button=>{
+        const indicator=button.querySelector('.indicator');
+        const hero=getComputedStyle(document.querySelector('.main > .hero'));
+        const expected=[hero.backgroundColor,hero.color];
+        if(button.closest('.hero'))expected.reverse();
+        const read=()=>[getComputedStyle(indicator).backgroundColor,getComputedStyle(indicator).color];
+        const before=read();
+        button.click();
+        const after=read();
+        button.click();
+        return {before,after,expected};
+      }));
+      assert.ok(colors.length);
+      for(const {before,after,expected} of colors){
+        assert.deepEqual(before,expected,'Disclosure palette on tab '+section);
+        assert.deepEqual(before,after,'Disclosure colors on tab '+section);
+      }
+    }
+    if(section===0)continue;
     const samples=await typeSamples([
       '.big','.eyebrow,.switch,.main h2,.main h3:not(.choices h3),.main h4',
       '.big small,.pair b,.trio b,.line>b,.inside,.cal,.matrix>b',
@@ -194,7 +214,43 @@ async function check(browser, width, height, hasTouch) {
   await click(1);
   assert.match(await page.locator('.hero .big').innerText(),/9,25/);
   assert.match(await page.locator('.hero .pair').innerText(),/Ширококостный/);
-  assert.match(await page.locator('.frameDetails').innerText(),/17,8–19,2 см/);
+  const frameTable=page.locator('.frameDetails');
+  assert.equal(await page.locator('.main > section').count(),3);
+  assert.equal(await page.locator('.main > .hero + .frameDetails + .grantIntro').count(),1);
+  assert.equal(await frameTable.locator('.switch').innerText(),'Таблица типов телосложения');
+  assert.deepEqual(await frameTable.locator('.line > span').allTextContents(),['Тонкокостный','Среднекостный','Ширококостный']);
+  assert.match(await frameTable.locator('.match').innerText(),/Ширококостный/);
+  const toggle=frameTable.locator('.switch');
+  const grantRanges=async expected=>{
+    assert.deepEqual(await frameTable.locator('.line > b:visible').allTextContents(),expected);
+    assert.doesNotMatch(await frameTable.textContent(),/обхват запястья|wrist circumference/i);
+    assert.deepEqual(await frameTable.locator('.reveal').allTextContents(),
+      await page.evaluate(()=>window.PHRASES.grant_descriptions[document.documentElement.lang]));
+    assert.doesNotMatch(await frameTable.textContent(),/Ваш тип|Your type/i);
+    const highlighted=frameTable.locator('.reference.match');
+    assert.equal(await highlighted.count(),1);
+    const background=el=>getComputedStyle(el).backgroundColor;
+    assert.notEqual(await highlighted.evaluate(background),await frameTable.locator('.reference:not(.match)').first().evaluate(background));
+    assert.doesNotMatch(await page.locator('.grantIntro').textContent(),/[0-9÷≈=<>]/);
+    assert.doesNotMatch(await frameTable.textContent(),/[÷≈=<>]/);
+  };
+  const maleRanges=['10,4 и выше','9,6–10,4','Менее 9,6'];
+  const rowSpacing=()=>frameTable.locator('.reference').evaluateAll(async rows=>{
+    await Promise.all(rows.flatMap(row=>row.getAnimations().map(a=>a.finished)));
+    return rows.slice(1).map(row=>parseFloat(getComputedStyle(row).marginTop));
+  });
+  const compact=await rowSpacing();
+  await grantRanges(maleRanges);
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(await frameTable.locator('.reveal[aria-hidden=true]').count(),3);
+  await toggle.click();
+  assert.equal(await frameTable.locator('.reference > .reveal.on[aria-hidden=false] small:first-child').count(),3);
+  assert.ok((await rowSpacing()).every((gap,i)=>gap>=compact[i]+18));
+  await grantRanges(maleRanges);
+  await toggle.click();
+  assert.equal(await frameTable.locator('.reveal.on').count(),0);
+  assert.deepEqual(await rowSpacing(),compact);
+  await grantRanges(maleRanges);
   await click(0);
   assert.equal(await weight.inputValue(),'109');
   await click('preset');
@@ -253,20 +309,40 @@ async function check(browser, width, height, hasTouch) {
   assert.equal(await lead.locator('.pair>div').count(),1);
   assert.equal(await lead.locator('.pair span').innerText(),'Тип телосложения');
   assert.doesNotMatch(await lead.innerText(),/Запястье/);
-  const details=page.locator('.main>.hero + .surface');
-  assert.equal(await details.locator('button,.reveal').count(),0);
-  assert.equal(await details.locator('h3').first().innerText(),'Тип телосложения');
-  assert.match(await details.innerText(),/Рост ÷ обхват запястья/);
-  assert.equal(await details.locator('.reference:visible').count(),3);
-  assert.equal(await details.locator('.match:visible').count(),1);
+  const details=page.locator('.main>.grantIntro');
+  const grantToggle=details.locator('.switch');
+  const grantPanel=details.locator('.reveal');
+  assert.equal(await grantToggle.innerText(),'Индекс Гранта');
+  const checkGrant=async open=>{
+    assert.equal(await grantToggle.getAttribute('aria-expanded'),String(open));
+    assert.equal(await grantPanel.getAttribute('aria-hidden'),String(!open));
+    assert.equal(await details.locator('.info > p').innerText(),await page.evaluate(()=>window.PHRASES.grant_intro.ru));
+    assert.deepEqual(await grantPanel.locator('p').allTextContents(),await page.evaluate(()=>[
+      window.PHRASES.grant_purpose.ru,window.PHRASES.grant_weight_note.ru
+    ]));
+    assert.equal(await grantPanel.evaluate(async panel=>{
+      await Promise.all(panel.getAnimations().map(a=>a.finished));
+      return panel.offsetHeight>0;
+    }),open);
+  };
+  await checkGrant(false);
+  await grantToggle.click();
+  await checkGrant(true);
+  assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(await frameTable.locator('.reference:visible').count(),3);
+  assert.equal(await frameTable.locator('.match:visible').count(),1);
   assert.equal(await page.locator('.main .switch').count(),2);
   await page.locator('.main .switch').first().click();
   assert.equal(await page.locator('.main .switch').first().getAttribute('aria-expanded'),'true');
-  assert.equal(await details.locator('.reference:visible').count(),3);
+  await checkGrant(true);
+  await grantToggle.click();
+  await checkGrant(false);
+  assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+  assert.equal(await frameTable.locator('.reference:visible').count(),3);
   await click(0);
   await click(1);
   assert.equal(await page.locator('.main .reveal.on').count(),0);
-  assert.equal(await details.locator('.reference:visible').count(),3);
+  assert.equal(await frameTable.locator('.reference:visible').count(),3);
   await page.locator('.main .switch').last().click();
   await page.locator('.main .cta').click();
   await click(1);
@@ -331,7 +407,8 @@ async function check(browser, width, height, hasTouch) {
     await page.selectOption('#activity','1.375');
     await calculate.click();
     assert.equal(await tab(),'1');
-    assert.match(await page.locator('.frameDetails .match').innerText(),/10\.1–11\.0/);
+    assert.match(await page.locator('.frameDetails .match').innerText(),/Medium/);
+    await grantRanges(['11.0 and above','10.1–11.0','Less than 10.1']);
     assert.ok(await page.evaluate(()=>localStorage.getItem('ffs.data')));
     await click(0);
     if(action==='preset')await click('preset');

@@ -25,7 +25,8 @@ const contour='<svg class="mesh" viewBox="0 0 360 220" preserveAspectRatio="none
 
 const a=root.querySelector('.ft-app');
 const ui={radius:30,accent:'#01a669',compact:false,lines:true};
-const demo=new URLSearchParams(location.search).get('demo')==='1';
+const demoPage=new URLSearchParams(location.search).get('demo');
+const demo=demoPage==='1'||demoPage==='shape';
 function read(key){try{return JSON.parse(localStorage.getItem('ffs.'+key))}catch{return null}}
 function write(key,val){try{localStorage.setItem('ffs.'+key,JSON.stringify(val))}catch{}}
 const pref=read('settings')||{};
@@ -36,7 +37,7 @@ function preferredLanguage(){
 }
 // 1.04 saved Auto even if the user never touched the theme selector.
 const theme=[0,1,2].includes(pref.theme)?pref.theme:(pref.mode===2?2:1);
-const s={attempted:false,tab:demo?5:0,lang:pref.languageOverride??preferredLanguage(),mode:theme,
+const s={attempted:false,tab:demoPage==='shape'?1:demo?5:0,lang:pref.languageOverride??preferredLanguage(),mode:theme,
  units:pref.units===1?1:0,sound:pref.sound===0?0:1,settings:false,open:[],sample:demo};
 const saved=read('data');
 // Preserve the other measurements of a previously saved profile below the new age limit.
@@ -117,11 +118,17 @@ function render(){
  const trio=rows=>'<div class="trio">'+rows.map(([label,x])=>'<div><span class="caption">'+label+'</span><b>'+x+'</b></div>').join('')+'</div>';
  const group=(segments,marker,left,right)=>'<div class="bands" aria-hidden="true">'+segments.map(n=>'<span class="'+(n<0?'good':'')+'" style="flex:'+Math.abs(n)+'"></span>').join('')+'<i style="left:'+marker+'%"></i></div><div class="points"><span>'+left+'</span><span>'+right+'</span></div>';
  let seq=0;
+ function disclosure(label,ico=null,count=1){
+   const key=s.tab+'-'+seq++,open=s.open.includes(key);
+   const ids=Array.from({length:count},(_,i)=>'ct-detail-'+key+(count>1?'-'+i:''));
+   const mark=ico!==null?'<span class="row eyebrow">'+icon(ico,18)+label+'</span>':'<span>'+label+'</span>';
+   const toggle='<button type="button" class="switch cursor-interaction" data-card="'+key+'" aria-expanded="'+open+'" id="ct-btn-'+key+'" aria-controls="'+ids.join(' ')+'">'+mark+'<span class="indicator">'+icon(7,19)+'</span></button>';
+   const panel=(body,i=0)=>'<div class="reveal'+(open?' on':'')+'" id="'+ids[i]+'" aria-labelledby="ct-btn-'+key+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div>'+body+'</div></div>';
+   return {toggle,panel};
+ }
  function card(label,brief,body,ico=null){
-   const key=s.tab+'-'+seq++,open=s.open.includes(key),lead=ico!==null;
-   const mark=lead?'<span class="row eyebrow">'+icon(ico,18)+label+'</span>':'<span>'+label+'</span>';
-   const toggle='<button type="button" class="switch cursor-interaction" data-card="'+key+'" aria-expanded="'+open+'" id="ct-btn-'+key+'" aria-controls="ct-detail-'+key+'">'+mark+'<span class="indicator">'+icon(7,19)+'</span></button>';
-   return '<section class="'+(lead?'hero':'surface')+'"><div class="'+(lead?'lead':'short')+'">'+(lead?contour:'')+toggle+brief+'</div><div class="reveal'+(open?' on':'')+'" id="ct-detail-'+key+'" aria-labelledby="ct-btn-'+key+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div><div class="info">'+body+'</div></div></div></section>';
+   const {toggle,panel}=disclosure(label,ico),lead=ico!==null;
+   return '<section class="'+(lead?'hero':'surface')+'"><div class="'+(lead?'lead':'short')+'">'+(lead?contour:'')+toggle+brief+'</div>'+panel('<div class="info">'+body+'</div>')+'</section>';
  }
  const metric=(n,unit)=>'<div class="big">'+n+'<small>'+unit+'</small></div>';
  const hero=(name,n,unit,values,body,ico,note='')=>card(name,metric(n,unit)+pair(...values)+(note?'<div class="note">'+note+'</div>':''),body,ico);
@@ -163,7 +170,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.15</div></section>';
+     '<div class="version">FitFatTest · FFS 1.27</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -227,32 +234,25 @@ function render(){
  }else if(s.tab===1){
  const {value:index,type:ix,low,high}=r.grant;
  const bound=n=>f(n.toFixed(1));
- const indexLimits=['r > '+bound(high),bound(low)+'–'+bound(high),'r < '+bound(low)];
- const scale=inputScale('wrist',imperial);
- const [minW,maxW]=grantWristRange(r.h/scale,low,high);
- const wristLimits=['< '+bound(minW),bound(minW)+'–'+bound(maxW),'> '+bound(maxW)];
+ const indexLimits=[bound(high)+' '+t('grant_and_above'),bound(low)+'–'+bound(high),t('grant_less')+' '+bound(low)];
  // Avoid showing a rounded boundary as the result of an out-of-range measurement.
  let precision=2;
  while(precision<7 && ((ix===0&&Number(index.toFixed(precision))<=high)||
                         (ix===2&&Number(index.toFixed(precision))>=low)))precision++;
  const shown=f(index.toFixed(precision));
- const whr=r.waist/r.hips;
- const bands=[[t("hourglass"),t("chest_hips_well_defined_waist"),male?t("range_up_to_0_85_0_90"):t("range_up_to_0_75_0_80")],[t("pear_triangle"),t("hips_noticeably_wider_than_chest_and_shoulders"),male?t("range_up_to_0_90"):t("range_up_to_0_80")],[t("inverted_triangle"),t("chest_and_shoulders_wider_than_hips_waist_narrower_than_hips"),male?t("0_90_up_to_0_95"):t("0_80_up_to_0_85")],[t("rectangle_banana"),t("chest_waist_hips_little_waist_definition"),male?t("range_0_90_0_95"):t("range_0_80_0_85")],[t("apple_round_oval"),t("waist_is_as_wide_as_or_wider_than_the_chest_and_hips"),male?t("0_90_1_0_critical_on_this_chart"):t("range_above_0_85")],[t("diamond_rhombus"),t("narrow_shoulders_chest_wider_abdomen_and_hips"),male?t("range_0_91_0_95_"):t("range_0_81_0_85_")]];
- const matches=male?[whr<=.90,whr<=.90,whr<=.95,whr>=.90&&whr<=.95,whr>.90,whr>=.91]:[whr<=.80,whr<=.80,whr<=.85,whr>=.80&&whr<=.85,whr>.85,whr>=.81];
- const types=t('grant_types');
- const frameDetail='<h4>'+t('body_frame_index')+'</h4>'+
-   p(t('grant_formula')+' = '+round(r.h/scale,3)+' ÷ '+round(r.wrist/scale,3)+' ≈ '+shown)+
-   types.map((name,i)=>ref(name,indexLimits[i],ix===i,wrist+' '+wristLimits[i]+cm)).join('')+
-   p(t('grant_note'));
+ const types=t('grant_types'),descriptions=t('grant_descriptions');
+ const {toggle,panel}=disclosure(t('grant_table'),null,types.length);
+ const grant=disclosure(t('frame_index'));
+ const rows=types.map((name,i)=>
+   '<div class="reference'+(ix===i?' match':'')+'" aria-current="'+(ix===i)+'">'+
+   line(name,indexLimits[i])+
+   panel('<small>'+descriptions[i]+'</small>',i)+'</div>'
+ ).join('');
  main=heading(names[1],metric(shown,t('frame_index'))+
    '<div class="pair"><div><span>'+t('body_frame')+'</span><b>'+types[ix]+'</b></div></div>')+
-   '<section class="surface frameDetails">'+h(t('body_frame'))+'<div class="info">'+frameDetail+'</div></section>'+
-   card(t('waist_and_hips'),trio([[waist,lengthNumber(r.waist)+cm],[hips,lengthNumber(r.hips)+cm],['WHR',ratio(whr)]]),
-   p('WHR = '+waist.toLowerCase()+' ÷ '+hips.toLowerCase()+' = '+lengthNumber(r.waist)+' ÷ '+lengthNumber(r.hips)+' ≈ '+ratio(whr))+
-   line(t('difference'),lengthNumber(Math.abs(r.hips-r.waist))+cm))+
-   card(t('body_proportions'),line(chest,lengthNumber(r.chest)+cm)+line(hips,lengthNumber(r.hips)+cm)+line(t('whr_matches'),matches.filter(Boolean).length),
-   p(t('ranges_overlap_all_whr_matches_are_highlighte'))+
-   bands.map(([name,desc,limit],i)=>ref(name,limit,matches[i],desc)).join(''));
+   '<section class="surface frameDetails">'+toggle+'<div class="info">'+rows+'</div></section>'+
+   '<section class="surface grantIntro">'+grant.toggle+'<div class="info">'+
+   p(t('grant_intro'))+grant.panel(p(t('grant_purpose'))+p(t('grant_weight_note')))+'</div></section>';
  }else if(s.tab===2){
   const q=r.waist/r.h,rows=assessment(r,t),pos=Math.min(100,q*100);
   main=hero(t('waist_to_height'),ratio(q),'WHtR',[waist,lengthNumber(r.waist)+cm,height,stature(r.h)],
@@ -401,11 +401,13 @@ function rejectEdit(field){
 function syncCards(){
  for(const b of a.querySelectorAll('[data-card]')){
   const expanded=s.open.includes(b.dataset.card);
-  const panel=document.getElementById(b.getAttribute('aria-controls'));
   b.setAttribute('aria-expanded',String(expanded));
-  panel.classList.toggle('on',expanded);
-  panel.setAttribute('aria-hidden',String(!expanded));
-  panel.inert=!expanded;
+  for(const id of b.getAttribute('aria-controls').split(' ')){
+   const panel=document.getElementById(id);
+   panel.classList.toggle('on',expanded);
+   panel.setAttribute('aria-hidden',String(!expanded));
+   panel.inert=!expanded;
+  }
  }
  positionHint();
 }

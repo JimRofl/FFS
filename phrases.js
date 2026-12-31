@@ -320,9 +320,29 @@ window.PHRASES = {
     "ru": " л",
     "en": " L"
   },
-  "body_frame_index": {
-    "ru": "Индекс Гранта (r)",
-    "en": "Grant index (r)"
+  "grant_intro": {
+    "ru": "Индекс Гранта помогает понять, какой у вас костный каркас, то есть насколько вы «широки в кости».",
+    "en": "The Grant index helps you understand your frame size, or how broad your bones are for your height."
+  },
+  "grant_purpose": {
+    "ru": "Костный каркас — это врождённая основа, вокруг которой строится всё тело: она не диктует, будете ли вы худым или полным, но задаёт базовые пропорции и естественный диапазон здорового веса.",
+    "en": "Your skeletal frame is the foundation you’re born with, around which your body develops. It doesn’t dictate whether you’ll be thin or heavy, but it shapes your basic proportions and sets a natural range for a healthy weight."
+  },
+  "grant_weight_note": {
+    "ru": "Из-за разницы в размерах скелета люди одного роста могут весить по-разному. Поэтому чужой вес — ненадёжный ориентир.",
+    "en": "Differences in frame size mean that people of the same height can weigh different amounts. That makes someone else’s weight an unreliable guide for you."
+  },
+  "grant_less": {
+    "ru": "Менее",
+    "en": "Less than"
+  },
+  "grant_and_above": {
+    "ru": "и выше",
+    "en": "and above"
+  },
+  "grant_table": {
+    "ru": "Таблица типов телосложения",
+    "en": "Body frame size chart"
   },
   "body_frame": {
     "ru": "Тип телосложения",
@@ -331,26 +351,6 @@ window.PHRASES = {
   "frame_index": {
     "ru": "Индекс Гранта",
     "en": "Grant index"
-  },
-  "waist_and_hips": {
-    "ru": "Талия и бёдра",
-    "en": "Waist and hips"
-  },
-  "difference": {
-    "ru": "Разница обхватов",
-    "en": "Difference"
-  },
-  "body_proportions": {
-    "ru": "Пропорции фигуры",
-    "en": "Body proportions"
-  },
-  "whr_matches": {
-    "ru": "Совпадений по WHR",
-    "en": "WHR matches"
-  },
-  "ranges_overlap_all_whr_matches_are_highlighte": {
-    "ru": "Диапазоны пересекаются. Выделены все совпадения по WHR. Сравните описания со своими пропорциями.",
-    "en": "Ranges overlap. All WHR matches are highlighted. Compare the descriptions with your proportions."
   },
   "waist_to_height": {
     "ru": "Талия к росту",
@@ -520,66 +520,6 @@ window.PHRASES = {
     "ru": "Стройная фигура",
     "en": "Slim figure"
   },
-  "narrow_shoulders_chest_wider_abdomen_and_hips": {
-    "ru": "Узкие плечи/грудь, широкие живот и бёдра",
-    "en": "Narrow shoulders/chest, wider abdomen and hips"
-  },
-  "diamond_rhombus": {
-    "ru": "Алмаз (ромб)",
-    "en": "Diamond (rhombus)"
-  },
-  "0_90_1_0_critical_on_this_chart": {
-    "ru": "> 0,90 (> 1,0 — критично по таблице)",
-    "en": "> 0.90 (> 1.0 — critical on this chart)"
-  },
-  "waist_is_as_wide_as_or_wider_than_the_chest_and_hips": {
-    "ru": "Талия шире или равна груди и бёдрам",
-    "en": "Waist is as wide as or wider than the chest and hips"
-  },
-  "apple_round_oval": {
-    "ru": "Яблоко (круг/овал)",
-    "en": "Apple (round/oval)"
-  },
-  "chest_waist_hips_little_waist_definition": {
-    "ru": "Грудь ≈ талия ≈ бёдра, талия сглажена",
-    "en": "Chest ≈ waist ≈ hips, little waist definition"
-  },
-  "rectangle_banana": {
-    "ru": "Прямоугольник (банан)",
-    "en": "Rectangle (banana)"
-  },
-  "0_80_up_to_0_85": {
-    "ru": "≤ 0,80 (до 0,85)",
-    "en": "≤ 0.80 (up to 0.85)"
-  },
-  "0_90_up_to_0_95": {
-    "ru": "≤ 0,90 (до 0,95)",
-    "en": "≤ 0.90 (up to 0.95)"
-  },
-  "chest_and_shoulders_wider_than_hips_waist_narrower_than_hips": {
-    "ru": "Грудь и плечи шире бёдер, талия уже бёдер",
-    "en": "Chest and shoulders wider than hips, waist narrower than hips"
-  },
-  "inverted_triangle": {
-    "ru": "Перевёрнутый треугольник",
-    "en": "Inverted triangle"
-  },
-  "hips_noticeably_wider_than_chest_and_shoulders": {
-    "ru": "Бёдра заметно шире груди и плеч",
-    "en": "Hips noticeably wider than chest and shoulders"
-  },
-  "pear_triangle": {
-    "ru": "Груша (треугольник)",
-    "en": "Pear (triangle)"
-  },
-  "chest_hips_well_defined_waist": {
-    "ru": "Грудь ≈ бёдра, талия сильно выражена",
-    "en": "Chest ≈ hips, well-defined waist"
-  },
-  "hourglass": {
-    "ru": "Песочные часы",
-    "en": "Hourglass"
-  },
   "male": {
     "ru": "мужчины",
     "en": "male"
@@ -647,42 +587,6 @@ window.PHRASES = {
   "gain_weight": {
     "ru": "Набор веса",
     "en": "Gain weight"
-  },
-  "range_up_to_0_85_0_90": {
-    "ru": "≤ 0,85–0,90",
-    "en": "≤ 0.85–0.90"
-  },
-  "range_up_to_0_75_0_80": {
-    "ru": "≤ 0,75–0,80",
-    "en": "≤ 0.75–0.80"
-  },
-  "range_up_to_0_90": {
-    "ru": "≤ 0,90",
-    "en": "≤ 0.90"
-  },
-  "range_up_to_0_80": {
-    "ru": "≤ 0,80",
-    "en": "≤ 0.80"
-  },
-  "range_0_90_0_95": {
-    "ru": "0,90–0,95",
-    "en": "0.90–0.95"
-  },
-  "range_0_80_0_85": {
-    "ru": "0,80–0,85",
-    "en": "0.80–0.85"
-  },
-  "range_above_0_85": {
-    "ru": "> 0,85",
-    "en": "> 0.85"
-  },
-  "range_0_91_0_95_": {
-    "ru": "0,91–0,95+",
-    "en": "0.91–0.95+"
-  },
-  "range_0_81_0_85_": {
-    "ru": "0,81–0,85+",
-    "en": "0.81–0.85+"
   },
   "range_0_35_0_41": {
     "ru": "0,35–0,41",
@@ -836,12 +740,16 @@ window.PHRASES = {
       "Large"
     ]
   },
-  "grant_formula": {
-    "ru": "Рост ÷ обхват запястья",
-    "en": "Height ÷ wrist circumference"
-  },
-  "grant_note": {
-    "ru": "Границы для вашего роста и пола показаны с шагом 0,1. Тип определён по индексу до округления. Возраст в расчёт не входит.",
-    "en": "Wrist ranges for your height and sex use 0.1 increments. The unrounded index determines your frame size. Age is not used."
+  "grant_descriptions": {
+    "ru": [
+      "Особенности каркаса: относительно тонкие трубчатые кости, узкие суставы и меньшая естественная масса скелета и сопутствующих нежировых тканей.",
+      "Особенности каркаса: сбалансированное соотношение поперечных размеров скелета и роста. Именно под этот тип откалибровано большинство стандартных медицинских таблиц веса и формул расчета нормы.",
+      "Особенности каркаса: массивные суставы и более широкий опорный скелет, который естественно несёт больший объём безжировой массы (мышц, связок, костной ткани)."
+    ],
+    "en": [
+      "Frame characteristics: relatively slender long bones, narrow joints and a naturally lower mass of bone and associated lean tissues.",
+      "Frame characteristics: skeletal breadth is in proportion to height. Most standard medical weight charts and formulas for estimating healthy weight are calibrated for this frame size.",
+      "Frame characteristics: larger joints and a broader skeleton that naturally supports more lean mass, including muscle, ligaments and bone tissue."
+    ]
   }
 };

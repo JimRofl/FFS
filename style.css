@@ -100,11 +100,10 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .surface .short{padding-bottom:19px}
 #ft-contour .ft-app .surface .switch{padding-top:12px}
 #ft-contour .ft-app .switch{width:100%;display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:44px}
-#ft-contour .ft-app .switch .indicator{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--dim);flex-shrink:0}
+#ft-contour .ft-app .switch .indicator{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--tint);color:var(--tone);flex-shrink:0}
 #ft-contour .ft-app .switch .indicator svg{transition:transform .25s}
 #ft-contour .ft-app .hero .indicator,#ft-contour .ft-app .entry .clearData{background:var(--tone);color:var(--tint)}
 #ft-contour .ft-app .switch[aria-expanded=true] .indicator svg{transform:rotate(90deg)}
-#ft-contour .ft-app .surface .switch[aria-expanded=true] .indicator{background:var(--wash);color:var(--green)}
 #ft-contour .ft-app .reveal{display:grid;grid-template-rows:0fr;transition:grid-template-rows .29s cubic-bezier(.2,.65,.23,1),opacity .2s;opacity:0}
 #ft-contour .ft-app .reveal>div{min-height:0;overflow:hidden}
 #ft-contour .ft-app .reveal.on{grid-template-rows:1fr;opacity:1}
@@ -176,9 +175,28 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .reference{padding:7px 9px;margin-block:2px}
 #ft-contour .ft-app .reference .line{padding:2px 0;gap:12px}
 #ft-contour .ft-app .reference small{display:block;opacity:.85}
-#ft-contour .ft-app .frameDetails>h3{margin:20px 0 14px}
-#ft-contour .ft-app .frameDetails h4{margin:0}
-#ft-contour .ft-app .frameDetails .info p{margin:4px 0 12px}
+#ft-contour .ft-app .grantIntro .info{margin-top:12px}
+#ft-contour .ft-app .grantIntro .info p{margin:0}
+#ft-contour .ft-app .grantIntro .reveal p{padding-top:12px}
+#ft-contour .ft-app .frameDetails .switch{text-align:left}
+#ft-contour .ft-app .frameDetails .info{margin-top:12px;padding:9px 0 13px}
+#ft-contour .ft-app .frameDetails .reference+.reference{transition:margin-top .29s cubic-bezier(.2,.65,.23,1)}
+#ft-contour .ft-app .frameDetails .switch[aria-expanded=true]+.info .reference+.reference{margin-top:24px}
+#ft-contour .ft-app .frameDetails .reference .reveal small{padding-top:9px}
+#ft-contour .ft-app .frameDetails .reference .line{gap:0 8px;flex-wrap:wrap}
+#ft-contour .ft-app .frameDetails .reference .line b{margin-left:auto;white-space:nowrap}
+#ft-contour .ft-app .frameDetails .match .line>span{color:inherit}
+@media(max-width:759px){
+ #ft-contour .ft-app .grantIntro .info{margin-top:9px;padding:10px 0 14px}
+ #ft-contour .ft-app :is(.grantIntro,.frameDetails) .switch{min-height:45px}
+ #ft-contour .ft-app .frameDetails .info{margin-top:9px;padding:6px 0 10px}
+ #ft-contour .ft-app .frameDetails .reference{padding-block:3px}
+}
+@media(min-width:760px){
+ #ft-contour .ft-app :is(.grantIntro,.frameDetails){display:flex;flex-direction:column}
+ #ft-contour .ft-app :is(.grantIntro,.frameDetails) .info{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}
+ #ft-contour .ft-app .grantIntro .info{justify-content:center}
+}
 #ft-contour .ft-app .note{margin-top:12px;color:var(--lime)}
 #ft-contour .ft-app .empty{padding:22px}
 #ft-contour .ft-app .empty p{margin-top:12px}
