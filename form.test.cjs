@@ -518,7 +518,9 @@ async function check(browser, width, height, hasTouch) {
       const start=document.querySelector('.main .big');
       const finger=x=>new Touch({identifier:0,target:start,clientX:x,clientY:130});
       start.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[finger(190)]}));
-      start.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,touches:[finger(190+dx)]}));
+      const move=new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[finger(190+dx)]});
+      start.dispatchEvent(move);
+      if(!move.defaultPrevented)throw Error('Horizontal swipe left to browser');
       start.dispatchEvent(new TouchEvent('touchend',{bubbles:true,changedTouches:[finger(190+dx)]}));
       return document.querySelector('.dockMark').getAnimations().length;
     },dx);

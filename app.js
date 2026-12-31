@@ -635,14 +635,17 @@ a.addEventListener('touchstart',e=>{
  touch={x,y,page:a.querySelector('.main'),shift:0};
 },{passive:true});
 a.addEventListener('touchmove',e=>{
- if(!touch||reduceMotion.matches||!e.touches.length)return;
+ if(!touch||!e.touches.length)return;
  const dx=e.touches[0].clientX-touch.x,dy=e.touches[0].clientY-touch.y;
  if(!touch.shift&&Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){touch=null;return}
  if(!touch.shift&&(Math.abs(dx)<10||Math.abs(dx)<1.7*Math.abs(dy)))return;
+ // Claim only horizontal swipes so the browser won't consume the next tap to stop a fling.
+ if(e.cancelable)e.preventDefault();
+ if(reduceMotion.matches)return;
  const edge=(s.tab===0&&dx>0)||(s.tab===5&&dx<0);
  touch.shift=Math.tanh(dx/150)*(edge?16:66);
  touch.page.style.transform='translateX('+touch.shift+'px)';
-},{passive:true});
+},{passive:false});
 function endSwipe(e){
  if(!touch)return;
  const {page,x,y,shift}=touch;
