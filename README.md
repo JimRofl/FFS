@@ -1,4 +1,4 @@
-# FFS · FitFatTest 1.27
+# FFS · FitFatTest 1.33
 
 [Открыть приложение](https://jimrofl.github.io/FFS/) · [Посмотреть пример с итогом](https://jimrofl.github.io/FFS/?demo=1) · [Открыть пример на вкладке «Форма»](https://jimrofl.github.io/FFS/?demo=shape)
 

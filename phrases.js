@@ -352,29 +352,39 @@ window.PHRASES = {
     "ru": "Индекс Гранта",
     "en": "Grant index"
   },
-  "waist_to_height": {
-    "ru": "Талия к росту",
-    "en": "Waist to height"
+  "body_status": {
+    "ru": "Состояние тела",
+    "en": "Body status"
   },
-  "the_card_is_rounded_the_chart_uses_the_unroun": {
-    "ru": "Значение на карточке округлено. Для сравнения с таблицей берётся точное отношение.",
-    "en": "The card is rounded. The chart uses the unrounded ratio."
+  "whtr_index": {
+    "ru": "Индекс WHtR",
+    "en": "WHtR"
   },
-  "share_of_height": {
-    "ru": "Доля от роста",
-    "en": "Share of height"
+  "whtr_table": {
+    "ru": "Таблица значений WHtR",
+    "en": "WHtR ranges"
   },
-  "chart": {
-    "ru": "По таблице",
-    "en": "Chart"
+  "whtr_intro": {
+    "ru": "Индекс WHtR оценивает тело по уровню опасного внутреннего (висцерального) жира в области живота и показывает связанные с ним кардиометаболические риски.",
+    "en": "WHtR assesses the level of harmful internal (visceral) fat in the abdomen and indicates the associated cardiometabolic risks."
   },
-  "measurements_used": {
-    "ru": "Какие замеры учтены",
-    "en": "Measurements used"
+  "whtr_heading": {
+    "ru": "Что показывает индекс WHtR",
+    "en": "What WHtR tells you"
   },
-  "whtr_and_whr_use_the_waist_abdominal_circumfe": {
-    "ru": "В WHtR и WHR используется только талия. Обхват живота нужен для мужской формулы US Navy.",
-    "en": "WHtR and WHR use the waist. Abdominal circumference is used in the male US Navy formula."
+  "whtr_points": {
+    "ru": [
+      "Риски для здоровья: избыток висцерального жира повышает риск диабета второго типа, гипертонии, болезней печени и сердца.",
+      "«Скрытое ожирение»: выявляет лишний жир на животе даже при нормальном весе.",
+      "Реальный прогресс: фиксирует уход жира с талии, даже когда вес на весах стоит на месте.",
+      "Дефицит массы. сигнализирует о возможной нехватке веса и рисках для гормонов и костей."
+    ],
+    "en": [
+      "Health risks: excess visceral fat increases the risk of type 2 diabetes, high blood pressure, liver disease and heart disease.",
+      "“Hidden obesity”: detects excess abdominal fat even at a normal body weight.",
+      "Real progress: tracks fat loss around the waist even when the number on the scale stays the same.",
+      "Underweight. Signals possible low body weight and risks to hormonal and bone health."
+    ]
   },
   "weight_breakdown": {
     "ru": "Состав веса",

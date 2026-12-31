@@ -179,9 +179,22 @@ async function check(browser, width, height, hasTouch) {
     })),selectors);
   const reference=await typeSamples(['#weight','.eyebrow','#age','.weightCaption','.cta','.footnotes p:first-child','.dock button:first-child']);
   assert.equal(reference.length,7);
+  const tints=['#a8e3c8','#a8dfef','#bcd6f1','#e6c4e3','#cde5a4','#9edfd9'];
   for(const section of [0,1,2,3,4,5,'settings']){
     await click(section);
     if(section!=='settings'){
+      const appearance=await page.evaluate(()=>{
+        const bg=selector=>getComputedStyle(document.querySelector(selector)).backgroundColor;
+        const cards=[...document.querySelectorAll('.main > section')];
+        return {
+          background:bg('.ft-app'),
+          tint:bg('.main > .hero'),
+          outlined:cards.length>1&&cards.every(card=>getComputedStyle(card).boxShadow.includes('inset')),
+          white:cards.filter(card=>card.matches('.surface')).every(card=>getComputedStyle(card).backgroundColor==='rgb(255, 255, 255)')
+        };
+      });
+      const rgb=tints[section].slice(1).match(/../g).map(hex=>parseInt(hex,16)).join(', ');
+      assert.deepEqual(appearance,{background:'rgb(243, 246, 244)',tint:'rgb('+rgb+')',outlined:true,white:true},'Card palette on tab '+section);
       const colors=await page.locator('.switch').evaluateAll(buttons=>buttons.map(button=>{
         const indicator=button.querySelector('.indicator');
         const hero=getComputedStyle(document.querySelector('.main > .hero'));
@@ -205,7 +218,7 @@ async function check(browser, width, height, hasTouch) {
       '.big','.eyebrow,.switch,.main h2,.main h3:not(.choices h3),.main h4',
       '.big small,.pair b,.trio b,.line>b,.inside,.cal,.matrix>b',
       '.pair span,.trio .caption,.line>span,.matrix>span,.choices h3',
-      '.cta,.choice button','.info p,.reference small,.inside small,.version,.points','.dock button'
+      '.cta,.choice button','.info p,.info li,.info li *,.reference small,.inside small,.version,.points','.dock button'
     ]);
     for(const [index,style] of samples){
       assert.equal(style,reference[index][1],section+' / style 0'+(index+1));
@@ -251,6 +264,62 @@ async function check(browser, width, height, hasTouch) {
   assert.equal(await frameTable.locator('.reveal.on').count(),0);
   assert.deepEqual(await rowSpacing(),compact);
   await grantRanges(maleRanges);
+  const checkAssessment=async (name,label,range,count)=>{
+    await click(2);
+    const hero=page.locator('.main>.hero');
+    assert.equal(await hero.locator('.eyebrow').innerText(),name);
+    assert.equal(await hero.locator('.pair > div').count(),1);
+    assert.equal(await hero.locator('.pair b').innerText(),label);
+    assert.equal(await page.locator('.main > section').count(),3);
+    const chart=page.locator('.assessmentTable');
+    const info=page.locator('.whtrIntro');
+    const chartButton=chart.locator('.switch');
+    const infoButton=info.locator('.switch');
+    assert.match(await infoButton.innerText(),/WHtR/);
+    const ru=await page.locator('html').getAttribute('lang')==='ru';
+    assert.equal(await chartButton.innerText(),ru?'Таблица значений WHtR':'WHtR ranges');
+    assert.equal(await info.locator('.info > p').count(),1);
+    assert.equal(await info.locator('.reveal').getAttribute('aria-hidden'),'true');
+    const checkRows=async n=>{
+      await page.waitForFunction(expected=>{
+        const panels=[...document.querySelectorAll('.assessmentTable .reveal')];
+        return panels.every(el=>el.getAnimations().length===0)&&
+          panels.filter(el=>el.offsetHeight>0).length===expected-3;
+      },n);
+      const visible=chart.locator('.reference:not([inert] *)');
+      assert.equal(await visible.count(),n);
+      assert.equal(await visible.locator('span').filter({hasText:label}).count(),1);
+      assert.equal(await chart.locator('.match .line span').innerText(),label);
+      assert.equal(await chart.locator('.match .line b').innerText(),range);
+    };
+    await checkRows(3);
+    await chartButton.click();
+    await checkRows(count);
+    await infoButton.click();
+    assert.equal(await infoButton.getAttribute('aria-expanded'),'true');
+    assert.equal(await info.locator('.reveal h4').innerText(),ru?'Что показывает индекс WHtR':'What WHtR tells you');
+    const points=await info.locator('.reveal li').allTextContents();
+    assert.equal(points.length,4);
+    if(ru)assert.deepEqual(points,[
+      'Риски для здоровья: избыток висцерального жира повышает риск диабета второго типа, гипертонии, болезней печени и сердца.',
+      '«Скрытое ожирение»: выявляет лишний жир на животе даже при нормальном весе.',
+      'Реальный прогресс: фиксирует уход жира с талии, даже когда вес на весах стоит на месте.',
+      'Дефицит массы. сигнализирует о возможной нехватке веса и рисках для гормонов и костей.'
+    ]);
+    assert.doesNotMatch(await info.innerText(),/\d[.,]\d/);
+    assert.equal(await info.locator('.reveal').getAttribute('aria-hidden'),'false');
+    await checkRows(count);
+    await chartButton.click();
+    await checkRows(3);
+    assert.equal(await infoButton.getAttribute('aria-expanded'),'true');
+    await click(1);
+    await click(2);
+    assert.equal(await page.locator('.main .reveal.on').count(),0);
+    await checkRows(3);
+  };
+  await checkAssessment('Оценка тела','Избыточный вес','0,54–0,57',6);
+  assert.equal(await page.locator('.hero .pair span').innerText(),'Состояние тела');
+  assert.match(await page.locator('.hero .big').innerText(),/0,56/);
   await click(0);
   assert.equal(await weight.inputValue(),'109');
   await click('preset');
@@ -409,6 +478,7 @@ async function check(browser, width, height, hasTouch) {
     assert.equal(await tab(),'1');
     assert.match(await page.locator('.frameDetails .match').innerText(),/Medium/);
     await grantRanges(['11.0 and above','10.1–11.0','Less than 10.1']);
+    await checkAssessment('Body assessment','Healthy range','0.42–0.49',7);
     assert.ok(await page.evaluate(()=>localStorage.getItem('ffs.data')));
     await click(0);
     if(action==='preset')await click('preset');
@@ -420,6 +490,30 @@ async function check(browser, width, height, hasTouch) {
     await click(5);
     assert.ok(await page.locator('.message').isVisible());
     await click(0);
+  }
+  if(width===390){
+    await click('preset');
+    const table=page.locator('.assessmentTable');
+    const visibleRows=()=>table.locator('.reference:not([inert] *)').allTextContents();
+    for(const female of [false,true]){
+      const waists=female?[61,72,87,96,103,111,120]:[61,72,87,103,111,120];
+      if(female)await page.locator('#sex').click();
+      for(const [i,waist] of waists.entries()){
+        await page.fill('#waist',String(waist));
+        await calculate.click();
+        await click(2);
+        const compact=await visibleRows();
+        await table.locator('.switch').click();
+        const all=await visibleRows();
+        assert.equal(all.length,waists.length);
+        assert.deepEqual(await table.locator('.match').allTextContents(),[all[i]]);
+        const first=i===0?0:i===all.length-1?i-2:i-1;
+        assert.deepEqual(compact,all.slice(first,first+3));
+        await table.locator('.switch').click();
+        assert.deepEqual(await visibleRows(),compact);
+        await click(0);
+      }
+    }
   }
   assert.deepEqual(errors,[]);
   await page.close();

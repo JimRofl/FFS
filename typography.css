@@ -78,7 +78,7 @@
 }
 
 /* 06 · Пояснения, формулы, сноски и сообщения об ошибках */
-#ft-contour .ft-app :is(.info p, .reference small, .inside small, .fieldError,
+#ft-contour .ft-app :is(.info p, .info li, .reference small, .inside small, .fieldError,
   .points, .note, .message p, .empty p, .version) {
   font: var(--type-note);
   letter-spacing: var(--tracking-text);

@@ -17,7 +17,7 @@ const paths=[
  '<path d="M20 4C10 4 4 7 5 14c1 6 9 6 12 1 2-3 2-7 3-11ZM4 21l9-10"/>'
 ];
 const icon=(n,size=21)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">'+paths[n]+'</svg>';
-const logo='<svg class="logo" viewBox="0 0 1089 249" role="img" aria-label="FitFatTest"><g fill="var(--logo)" transform="translate(-95.5 -62.2) scale(.364)"><path d="M474.345 170.667H676.329A85.33 85.33 0 0 1 676.329 341.327H482.618A49.617 49.617 0 0 0 433 391V768A85.33 85.33 0 0 1 262.341 768V382.671A212.005 212.005 0 0 1 474.345 170.667Z"/><path d="M475.95 441.66H597.44A85.33 85.33 0 0 1 597.44 612.32H475.95Z"/></g><text x="186" y="161" fill="currentColor" style="font:900 207px FTSN,sans-serif;letter-spacing:0">itFatTest</text></svg>';
+const logo='<svg class="logo" viewBox="0 0 1089 249" role="img" aria-label="FitFatTest"><g fill="var(--logo)" transform="translate(-95.5 -62.2) scale(.364)"><path d="M474.345 170.667H676.329A85.33 85.33 0 0 1 676.329 341.337H482.618A49.617 49.617 0 0 0 433 391V768A85.33 85.33 0 0 1 262.341 768V382.671A212.005 212.005 0 0 1 474.345 170.667Z"/><path d="M475.95 441.66H597.44A85.33 85.33 0 0 1 597.44 612.32H475.95Z"/></g><text x="186" y="161" fill="currentColor" style="font:900 207px FTSN,sans-serif;letter-spacing:0">itFatTest</text></svg>';
 const contour='<svg class="mesh" viewBox="0 0 360 220" preserveAspectRatio="none" fill="none" aria-hidden="true">'+Array.from({length:35},(_,i)=>{
  const x=182+5.8*i;
  return '<path d="M'+x+' -30 C'+(x+54)+' '+(70-i*3)+' '+(x-42)+' '+(105-i*2)+' '+(x+60)+' '+(109-i*.6)+' S'+(396+i*3)+' '+(143+i*5)+' '+(369+i*2)+' 250" stroke="var(--lime)" stroke-width=".85" opacity="'+(.16+Math.sin(i*.105)*.33)+'"/>';
@@ -26,7 +26,8 @@ const contour='<svg class="mesh" viewBox="0 0 360 220" preserveAspectRatio="none
 const a=root.querySelector('.ft-app');
 const ui={radius:30,accent:'#01a669',compact:false,lines:true};
 const demoPage=new URLSearchParams(location.search).get('demo');
-const demo=demoPage==='1'||demoPage==='shape';
+const demoTabs=new Map([['1',5],['shape',1],['assessment',2]]);
+const demo=demoTabs.has(demoPage);
 function read(key){try{return JSON.parse(localStorage.getItem('ffs.'+key))}catch{return null}}
 function write(key,val){try{localStorage.setItem('ffs.'+key,JSON.stringify(val))}catch{}}
 const pref=read('settings')||{};
@@ -37,7 +38,7 @@ function preferredLanguage(){
 }
 // 1.04 saved Auto even if the user never touched the theme selector.
 const theme=[0,1,2].includes(pref.theme)?pref.theme:(pref.mode===2?2:1);
-const s={attempted:false,tab:demoPage==='shape'?1:demo?5:0,lang:pref.languageOverride??preferredLanguage(),mode:theme,
+const s={attempted:false,tab:demoTabs.get(demoPage)??0,lang:pref.languageOverride??preferredLanguage(),mode:theme,
  units:pref.units===1?1:0,sound:pref.sound===0?0:1,settings:false,open:[],sample:demo};
 const saved=read('data');
 // Preserve the other measurements of a previously saved profile below the new age limit.
@@ -80,8 +81,6 @@ function render(){
  const weightNumber=n=>round(n/inputScale('weight',imperial));
  const mass=n=>n==null?'—':weightNumber(n)+' '+weightUnit;
  const metricMass=n=>round(n)+' '+kg;
- const lengthNumber=n=>round(n/inputScale('height',imperial));
- const stature=n=>imperial?heightParts(n).map(f).join('′ ')+'″':lengthNumber(n)+t('cm');
  const volume=n=>imperial?round(n*1000/ML_PER_IMP_OZ)+t('fl_oz'):f(n)+t('l');
  a.style.colorScheme=['inherit','light','dark'][s.mode];
  a.style.setProperty('--radius',ui.radius+'px');
@@ -158,8 +157,13 @@ function render(){
  const heading=(name,content='')=>'<section class="hero"><div class="lead'+(content?'':' pending')+'">'+contour+
    '<h2 class="row eyebrow'+(content?' entryTitle':'')+'">'+icon(s.tab,18)+name+'</h2>'+content+'</div></section>';
  const emptyHero=(name,txt)=>heading(name)+'<section class="surface message">'+p(txt)+'</section>';
- const details=t('calculation');
- const ratio=n=>f(n.toFixed(2));
+ const indexHeading=(value,unit,label,status)=>heading(names[s.tab],metric(value,unit)+
+   '<div class="pair"><div><span>'+label+'</span><b>'+status+'</b></div></div>');
+ function indexInfo(className,title,brief,more){
+   const {toggle,panel}=disclosure(title);
+   return '<section class="surface indexIntro '+className+'">'+toggle+'<div class="info">'+
+     p(brief)+panel(more)+'</div></section>';
+ }
  let main='';
  if(s.settings){
    const choice=(what,labels,order=[0,1])=>'<div class="choice">'+order.map(i=>
@@ -170,7 +174,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.27</div></section>';
+     '<div class="version">FitFatTest · FFS 1.33</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -242,26 +246,31 @@ function render(){
  const shown=f(index.toFixed(precision));
  const types=t('grant_types'),descriptions=t('grant_descriptions');
  const {toggle,panel}=disclosure(t('grant_table'),null,types.length);
- const grant=disclosure(t('frame_index'));
  const rows=types.map((name,i)=>
    '<div class="reference'+(ix===i?' match':'')+'" aria-current="'+(ix===i)+'">'+
    line(name,indexLimits[i])+
    panel('<small>'+descriptions[i]+'</small>',i)+'</div>'
  ).join('');
- main=heading(names[1],metric(shown,t('frame_index'))+
-   '<div class="pair"><div><span>'+t('body_frame')+'</span><b>'+types[ix]+'</b></div></div>')+
-   '<section class="surface frameDetails">'+toggle+'<div class="info">'+rows+'</div></section>'+
-   '<section class="surface grantIntro">'+grant.toggle+'<div class="info">'+
-   p(t('grant_intro'))+grant.panel(p(t('grant_purpose'))+p(t('grant_weight_note')))+'</div></section>';
+ main=indexHeading(shown,t('frame_index'),t('body_frame'),types[ix])+
+   '<section class="surface rangeTable frameDetails">'+toggle+'<div class="info">'+rows+'</div></section>'+
+   indexInfo('grantIntro',t('frame_index'),t('grant_intro'),p(t('grant_purpose'))+p(t('grant_weight_note')));
  }else if(s.tab===2){
-  const q=r.waist/r.h,rows=assessment(r,t),pos=Math.min(100,q*100);
-  main=hero(t('waist_to_height'),ratio(q),'WHtR',[waist,lengthNumber(r.waist)+cm,height,stature(r.h)],
-    h(details)+p('WHtR = '+waist.toLowerCase()+' ÷ '+height.toLowerCase()+' = '+lengthNumber(r.waist)+' ÷ ' +lengthNumber(r.h)+' ≈ '+ratio(q))+
-    p(t('the_card_is_rounded_the_chart_uses_the_unroun')),2)+
-    card(t('share_of_height'),'<div class="cal">'+round(q*100)+'<small>%</small></div><div class="bar sm"><i style="flex:'+pos+';background:var(--logo)"></i><i style="flex:'+(100-pos)+';background:var(--hair)"></i></div>'+line(t('chart'),rows.find(x=>x.selected).label),
-     rows.map(x=>ref(x.range,x.label,x.selected)).join(''))+
-    card(t('measurements_used'),line(waist,lengthNumber(r.waist)+cm)+line(abdomen,lengthNumber(r.abdomen)+cm),
-    p(t('whtr_and_whr_use_the_waist_abdominal_circumfe')));
+  const q=r.waist/r.h,rows=assessment(r,t);
+  const current=rows.findIndex(row=>row.selected);
+  const compactSize=3;
+  // Center the selected row unless the window reaches either end of the scale.
+  const start=Math.max(0,Math.min(current-1,rows.length-compactSize));
+  const {toggle,panel}=disclosure(t('whtr_table'),null,rows.length-compactSize);
+  let panelIndex=0;
+  const table=rows.map(({label,range,selected},i)=>{
+    const row=ref(label,range,selected);
+    return i>=start&&i<start+compactSize?row:panel(row,panelIndex++);
+  }).join('');
+  main=indexHeading(f(q.toFixed(2)),t('whtr_index'),t('body_status'),rows[current].label)+
+    '<section class="surface rangeTable assessmentTable">'+toggle+'<div class="info">'+table+'</div></section>'+
+    indexInfo('whtrIntro',t('whtr_index'),t('whtr_intro'),
+      '<h4>'+t('whtr_heading')+'</h4><ul>'+
+      t('whtr_points').map(point=>'<li>'+point+'</li>').join('')+'</ul>');
  }else if(s.tab===3){
   if(r.bf===null)main=emptyHero(names[3],noFat)+next(0,names[0]);
   else{
