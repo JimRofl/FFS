@@ -25,7 +25,7 @@ const contour='<svg class="mesh" viewBox="0 0 360 220" preserveAspectRatio="none
 const a=root.querySelector('.ft-app');
 const ui={radius:30,accent:'#01a669',compact:false,lines:true};
 const demoPage=new URLSearchParams(location.search).get('demo');
-const demoTabs=new Map([['1',5],['shape',1],['assessment',2]]);
+const demoTabs=new Map([['1',5],['shape',1],['assessment',2],['composition',3]]);
 const demo=demoTabs.has(demoPage);
 function read(key){try{return JSON.parse(localStorage.getItem('ffs.'+key))}catch{return null}}
 function write(key,val){try{localStorage.setItem('ffs.'+key,JSON.stringify(val))}catch{}}
@@ -124,22 +124,32 @@ function render(){
  const matrix=(labels,rows)=>'<div class="matrix">'+labels.map(l=>'<span class="dim">'+l+'</span>').join('')+rows.map(([x,y,z])=>'<span>'+x+'</span><b>'+y+'</b><b>'+z+'</b>').join('')+'</div>';
  const dot=c=>'<i class="dot" style="background:var(--'+c+')"></i>';
  const trio=rows=>'<div class="trio">'+rows.map(([label,x])=>'<div><span class="caption">'+label+'</span><b>'+x+'</b></div>').join('')+'</div>';
- const group=(segments,marker,left,right)=>'<div class="bands" aria-hidden="true">'+segments.map(n=>'<span class="'+(n<0?'good':'')+'" style="flex:'+Math.abs(n)+'"></span>').join('')+'<i style="left:'+marker+'%"></i></div><div class="points"><span>'+left+'</span><span>'+right+'</span></div>';
  let seq=0;
- function disclosure(label,lead=false,count=1){
+ function disclosure(label,count=1){
    const key=s.tab+'-'+seq++,open=s.open.includes(key);
    const ids=Array.from({length:count},(_,i)=>'ct-detail-'+key+(count>1?'-'+i:''));
-   const mark='<span'+(lead?' class="leadCaption"':'')+'>'+label+'</span>';
+   const mark='<span>'+label+'</span>';
    const toggle='<button type="button" class="switch cursor-interaction" data-card="'+key+'" aria-expanded="'+open+'" id="ct-btn-'+key+'" aria-controls="'+ids.join(' ')+'">'+mark+'<span class="indicator">'+icon(7,19)+'</span></button>';
    const panel=(body,i=0)=>'<div class="reveal'+(open?' on':'')+'" id="'+ids[i]+'" aria-labelledby="ct-btn-'+key+'" aria-hidden="'+(!open)+'"'+(open?'':' inert')+'><div>'+body+'</div></div>';
    return {toggle,panel};
  }
- function card(label,brief,body,lead=false){
-   const {toggle,panel}=disclosure(label,lead);
-   return '<section class="'+(lead?'hero':'surface')+'"><div class="'+(lead?'lead':'short')+'">'+(lead?contour:'')+toggle+brief+'</div>'+panel('<div class="info">'+body+'</div>')+'</section>';
+ function card(label,brief,body,cls=''){
+   const {toggle,panel}=disclosure(label);
+   return '<section class="surface'+(cls?' '+cls:'')+'"><div class="short">'+toggle+brief+'</div>'+panel('<div class="info">'+body+'</div>')+'</section>';
  }
- const metric=(n,unit)=>'<div class="big">'+n+'<small>'+unit+'</small></div>';
- const hero=(label,n,unit,values,body)=>card(label,metric(n,unit)+pair(...values),body,true);
+ function rangeTable(cls,title,rows){
+   const current=rows.findIndex(row=>row.selected);
+   const compactSize=3;
+   // Center the selected row unless the window reaches either end of the scale.
+   const start=Math.max(0,Math.min(current-1,rows.length-compactSize));
+   const {toggle,panel}=disclosure(title,rows.length-compactSize);
+   let panelIndex=0;
+   const table=rows.map(({label,range,selected},i)=>{
+     const row=ref(label,range,selected);
+     return i>=start&&i<start+compactSize?row:panel(row,panelIndex++);
+   }).join('');
+   return '<section class="surface rangeTable '+cls+'">'+toggle+'<div class="info">'+table+'</div></section>';
+ }
  const field=(id,label,unit='')=>{
    const raw=draft[id]??'';
    if(choices[id]){
@@ -163,14 +173,16 @@ function render(){
  const grid=body=>'<div class="trio measures">'+body+'</div>';
  const ref=(x,y,selected,desc='')=>'<div class="reference'+(selected?' match':'')+'">'+line(x,y)+(desc?'<small>'+desc+'</small>':'')+'</div>';
  const empty=(name,txt)=>'<section class="surface empty">'+h(name)+p(txt)+'</section>';
- const heading=(content)=>'<section class="hero"><div class="lead">'+contour+content+'</div></section>';
+ const heading=(caption,value,unit,below='')=>'<section class="hero"><div class="lead">'+contour+
+   '<div class="row entryTitle"><span class="leadCaption">'+caption+'</span></div>'+
+   '<div class="big">'+value+(unit?'<small>'+unit+'</small>':'')+'</div>'+below+'</div></section>';
+ const hero=(caption,value,unit,values)=>heading(caption,value,unit,pair(...values));
  const emptyHero=txt=>{
-   const caption=['','','',t('fat_caption'),energy,goal][s.tab];
-   const unit=['',t('frame_index'),t('whtr_index'),'%',cal,weightUnit][s.tab];
-   return heading((caption?'<span class="leadCaption">'+caption+'</span>':'')+metric('—',unit))+
-     '<section class="surface message">'+p(txt)+'</section>';
+   const caption=['',t('frame_index'),t('whtr_index'),t('fat_caption'),energy,goal][s.tab];
+   const unit=['','','','%',cal,weightUnit][s.tab];
+   return heading(caption,'—',unit)+'<section class="surface message">'+p(txt)+'</section>';
  };
- const indexHeading=(value,unit,label,status)=>heading(metric(value,unit)+
+ const indexHeading=(value,caption,label,status)=>heading(caption,value,'',
    '<div class="pair"><div><span>'+label+'</span><b>'+status+'</b></div></div>');
  function indexInfo(className,title,brief,more){
    const {toggle,panel}=disclosure(title);
@@ -187,7 +199,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.35</div></section>';
+     '<div class="version">FitFatTest · FFS 1.36</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -236,17 +248,18 @@ function render(){
    p(carb+' · ('+r.calories+' − '+r.proteinKcal+' − '+r.fatKcal+') ÷ 4 ≈ '+grams(r.carbG)):'');
 
  if(s.tab===5){
+   let targetDetail='';
    if(z){
-    const targetDetail=h(t('target_breakdown'))+
+    targetDetail=h(t('target_breakdown'))+
      matrix(['',current,dest],[[lean,mass(r.lean),mass(r.lean)],[fat,mass(r.fat),mass(z.target-r.lean)],[bf,pct,f(z.midpoint)+'%']])+
      line(chart,range)+line(mid,f(z.midpoint)+'%')+
      p(t('at_constant_lean_mass')+' · '+mass(r.lean)+' ÷ (1 − '+f(z.midpoint)+'%) ≈ '+mass(z.target))+
      p(t('an_estimate_based_on_the_app_chart'));
     const change=z.status==='healthy'?t('in_range'):(z.status==='above'?icon(9,16):'↑ ')+mass(z.delta);
-    main=hero(goal,weightNumber(z.target),weightUnit,[wt,mass(r.w),z.status==='healthy'?chart:delta,change],targetDetail);
+    main=hero(goal,weightNumber(z.target),weightUnit,[wt,mass(r.w),z.status==='healthy'?chart:delta,change]);
    }else main=emptyHero(r.age>=80?out:noFat);
    if(r.bf==null)main+=next(0,names[0]);
-   else main+=card(names[3],split,source)+
+   else main+=card(names[3],split,source+targetDetail)+
     (r.calories?card(intake,'<div class="cal">'+num(r.calories)+' <small>'+cal+'</small></div>'+shares+macros,calorieDetail+line(water,volume(r.water))+line(fibre,grams(r.fiber))):empty(intake,noDiet));
  }else if(s.tab===1){
  const {value:index,type:ix,low,high}=r.grant;
@@ -258,7 +271,7 @@ function render(){
                         (ix===2&&Number(index.toFixed(precision))>=low)))precision++;
  const shown=f(index.toFixed(precision));
  const types=t('grant_types'),descriptions=t('grant_descriptions');
- const {toggle,panel}=disclosure(t('grant_table'),false,types.length);
+ const {toggle,panel}=disclosure(t('grant_table'),types.length);
  const rows=types.map((name,i)=>
    '<div class="reference'+(ix===i?' match':'')+'" aria-current="'+(ix===i)+'">'+
    line(name,indexLimits[i])+
@@ -269,34 +282,31 @@ function render(){
    indexInfo('grantIntro',t('frame_index'),t('grant_intro'),p(t('grant_purpose'))+p(t('grant_weight_note')));
  }else if(s.tab===2){
   const q=r.waist/r.h,rows=assessment(r,t);
-  const current=rows.findIndex(row=>row.selected);
-  const compactSize=3;
-  // Center the selected row unless the window reaches either end of the scale.
-  const start=Math.max(0,Math.min(current-1,rows.length-compactSize));
-  const {toggle,panel}=disclosure(t('whtr_table'),false,rows.length-compactSize);
-  let panelIndex=0;
-  const table=rows.map(({label,range,selected},i)=>{
-    const row=ref(label,range,selected);
-    return i>=start&&i<start+compactSize?row:panel(row,panelIndex++);
-  }).join('');
-  main=indexHeading(f(q.toFixed(2)),t('whtr_index'),t('body_status'),rows[current].label)+
-    '<section class="surface rangeTable assessmentTable">'+toggle+'<div class="info">'+table+'</div></section>'+
+  main=indexHeading(f(q.toFixed(2)),t('whtr_index'),t('body_status'),rows.find(row=>row.selected).label)+
+    rangeTable('assessmentTable',t('whtr_table'),rows)+
     indexInfo('whtrIntro',t('whtr_index'),t('whtr_intro'),
       '<h4>'+t('whtr_heading')+'</h4><ul>'+
       t('whtr_points').map(point=>'<li>'+point+'</li>').join('')+'</ul>');
  }else if(s.tab===3){
   if(r.bf===null)main=emptyHero(noFat)+next(0,names[0]);
   else{
-   main=hero(t('fat_caption'),round(r.bf),'%',[lean,mass(r.lean),fat,mass(r.fat)],source)+
-    card(t('weight_breakdown'),split,line(wt,mass(r.w))+p(t('lean_mass_includes_muscle_bones_water_and_int'))+line(lean,round(100-r.bf)+'%'));
+   // Match the visible percentage, including when rounding crosses a chart boundary.
+   const displayedFat=Number(r.bf.toFixed(1));
+   main=hero(t('fat_caption'),f(displayedFat),'%',[lean,mass(r.lean),fat,mass(r.fat)]);
    if(z){
-    const {ageIndex,edges}=fatScale(r);
-    const categoryNames=[t("unsafely_low_body_fat"),t("minimum_body_fat"),t("athletic_build"),t("fitness"),t("healthy_range"),t("excess_body_fat"),t("obesity")];
-    const max=Math.max(edges[6]+7,Math.ceil(r.bf+3));
-    main+=card(t('range_for_age'),group([z.low,-(z.high+1-z.low),max-z.high-1],100*r.bf/max,'0%',max+'%')+line(chart,range),
-      h((male?t('men_16'):t('women_17'))+' · '+['20–39','40–59','60–79'][ageIndex])+
-      categoryNames.map((name,i)=>ref(name,(i===6?edges[i]+'+':edges[i]+'–'+(edges[i+1]-1))+'%',r.bf>=edges[i]&&r.bf<edges[i+1])).join(''));
-   }else main+=empty(chart,out);
+    const {edges}=fatScale(r);
+    const categories=['unsafely_low_body_fat','minimum_body_fat','athletic_build','fitness','healthy_range','excess_body_fat','obesity'];
+    const rows=categories.map((key,i)=>({
+      label:t(key),
+      range:Number.isFinite(edges[i+1])?edges[i]+'–'+round(edges[i+1]-.1)+'%':edges[i]+'% '+t('grant_and_above'),
+      selected:displayedFat>=edges[i]&&displayedFat<edges[i+1]
+    }));
+    main+=rangeTable('fatTable',t('fat_table'),rows);
+   }else main+=empty(t('fat_table'),out);
+   main+=card(t('body_analysis'),
+     split+'<div class="currentWeight">'+line(wt,mass(r.w))+'</div>',
+     p(t('lean_description'))+p(t('fat_description')+' <strong>'+t('healthy_fat_reminder')+'</strong>'),
+     'bodyAnalysis');
   }
  }else if(s.tab===4){
   if(!r.calories)main=emptyHero(noDiet)+next(0,names[0]);
@@ -312,8 +322,8 @@ function render(){
      p(t('estimates_are_rounded_to_the_nearest_ten_calo'))+
      (r.calories<1200?p(t("calculated_calories_are_very_low_do_not_treat_this_as_a_prescript")):'');
    const plan=[dest,t(choices.goal[r.goal]),t('daily_activity'),t(choices.activity[r.factor])];
-   main=hero(energy,num(r.calories),cal,plan,detailsKcal)+
-    card(t('macronutrients'),'<div style="margin-top:16px">'+shares+'</div>'+macros,calorieDetail)+
+   main=hero(energy,num(r.calories),cal,plan)+
+    card(t('macronutrients'),'<div style="margin-top:16px">'+shares+'</div>'+macros,calorieDetail+detailsKcal)+
     card(t('water_and_fibre'),line(water,volume(r.water))+line(fibre,grams(r.fiber)),
       p(water+' · '+metricMass(r.w)+' × 30 '+t('ml')+'/'+kg+' ≈ '+volume(r.water))+
       p(fibre+' · 14 '+g+' / 1 000 '+cal+' · '+t('minimum')+' 25 '+g));
@@ -552,11 +562,14 @@ function animateTab(previous,from){
  motion(a.querySelector('.tabIcon svg'),[
    {transform:'rotate('+(-dx*18)+'deg) scale(.72)'},{transform:'scale(1.09)',offset:.7},{transform:'none'}
  ],340);
- const cards=a.querySelectorAll('.main > section,.main > .cta');
+ const cards=a.querySelectorAll('.main > section');
  cards.forEach((card,i)=>motion(card,[
-   {opacity:.25,transform:'translate('+shift+'px,'+(dx?0:9)+'px)'},
+   {opacity:0,transform:'translate('+shift+'px,'+(i?10:0)+'px) scale(.985)'},
    {opacity:1,transform:'none'}
- ],300,i*32));
+ ],340,i*80));
+ motion(a.querySelector('.main > .cta'),[
+   {transform:'scale(.92)'},{transform:'scale(1.012)',offset:.72},{transform:'none'}
+ ],310);
  const mark=a.querySelector('.dockMark');
  if(!mark||from==null)return;
  const distance=from-mark.getBoundingClientRect().left;

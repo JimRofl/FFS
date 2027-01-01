@@ -182,7 +182,7 @@ async function check(browser, width, height, hasTouch) {
   // Original palette in the order Data, Shape, Assessment, Composition, Nutrition, Summary.
   const tints=['#ceefde','#d5eaf8','#dfe6ee','#e3edcc','#f2dfef','#c9edeb'];
   const titles=['Данные','Форма тела','Оценка тела','Состав Тела','КБЖУ','Итог'];
-  const captions=['Текущий вес','','','Процент Жира','Суточная калорийность','Ваш нормальный вес'];
+  const captions=['Текущий вес','Индекс Гранта','Индекс WHtR','Процент Жира','Суточная калорийность','Ваш нормальный вес'];
   for(const section of [0,1,2,3,4,5,'settings']){
     await click(section);
     assert.equal(await page.locator('[data-act="preset"]').count(),section===0?1:0);
@@ -190,6 +190,26 @@ async function check(browser, width, height, hasTouch) {
     if(section!=='settings'){
       assert.equal(await page.locator('.pageTitle').innerText(),titles[section]);
       assert.equal(await page.locator('.top .tabIcon svg').count(),1);
+      if(section!==0)assert.equal(await page.locator('.hero button,.hero .reveal,.hero .indicator').count(),0);
+      if(section!==5)assert.ok(await page.locator('.main > .cta').evaluate(button=>{
+        const main=button.parentElement;
+        const top=button.offsetParent===main?0:main.offsetTop;
+        const bottom=top+main.offsetHeight-parseFloat(getComputedStyle(main).paddingBottom);
+        return Math.abs(bottom-button.offsetTop-button.offsetHeight)<2;
+      }),'Next button stays at the bottom of tab '+section);
+      if(section===1||section===2)assert.equal(await page.locator('.hero .big small').count(),0);
+      assert.ok(await page.locator('.main>.surface').evaluateAll(cards=>cards.every(card=>getComputedStyle(card).flexGrow==='0')));
+      if(section===3){
+        assert.equal(await page.locator('.hero + .fatTable + .bodyAnalysis').count(),1);
+        assert.deepEqual(await page.locator('.surface .switch').allTextContents(),['Таблица % жира','Анализ состава тела']);
+        assert.match(await page.locator('.bodyAnalysis .short').innerText(),/Текущий вес\s*109\s*кг/);
+        assert.match(await page.locator('.fatTable .match b').innerText(),/^28% и выше$/);
+        const analysis=page.locator('.bodyAnalysis');
+        await analysis.locator('.switch').click();
+        assert.equal(await analysis.locator('.reveal.on p').count(),2);
+        assert.match(await analysis.locator('.reveal strong').innerText(),/Главное — удерживать/);
+        await analysis.locator('.switch').click();
+      }
       assert.equal((await page.locator('.hero .leadCaption').allTextContents()).join(''),captions[section]);
       const layout=await page.evaluate(()=>{
         const css=selector=>getComputedStyle(document.querySelector(selector));
@@ -531,6 +551,42 @@ async function check(browser, width, height, hasTouch) {
     assert.equal(await swipe(130),0);
     assert.equal(await tab(),'0');
     await page.emulateMedia({reducedMotion:'no-preference'});
+    const motion=await page.evaluate(()=>{
+      document.querySelector('.dock [data-act="3"]').click();
+      const timing=node=>node.getAnimations()[0].effect;
+      const delays=[...document.querySelectorAll('.main > section')].map(el=>timing(el).getTiming().delay);
+      const frames=timing(document.querySelector('.main > .cta')).getKeyframes();
+      return {delays,zoom:frames.some(f=>f.transform.includes('scale')),fixed:frames.every(f=>!('opacity' in f||'backgroundColor' in f))};
+    });
+    assert.ok(motion.zoom&&motion.fixed&&motion.delays[0]===0&&motion.delays[1]>0&&motion.delays[2]>motion.delays[1]);
+    await click(0);
+    const fatTable=page.locator('.fatTable');
+    for(const [value,index] of [[2,1],[19,4],[28,6]]){
+      await page.locator('[data-card="0-1"]').click();
+      await page.fill('#bodyfat',String(value));
+      await calculate.click();
+      await click(3);
+      const compact=await fatTable.locator('.reference:not([inert] *)').allTextContents();
+      await fatTable.locator('.switch').click();
+      const full=await fatTable.locator('.reference:not([inert] *)').allTextContents();
+      assert.equal(full.length,7);
+      const start=Math.max(0,Math.min(index-1,4));
+      assert.deepEqual(compact,full.slice(start,start+3));
+      assert.deepEqual(await fatTable.locator('.reference.match').allTextContents(),[full[index]]);
+      await fatTable.locator('.switch').click();
+      assert.deepEqual(await fatTable.locator('.reference:not([inert] *)').allTextContents(),compact);
+      await click(0);
+    }
+    await page.locator('#sex').click();
+    await page.locator('[data-card="0-1"]').click();
+    await page.fill('#bodyfat','2');
+    await calculate.click();
+    await click(3);
+    const firstRows=await fatTable.locator('.reference:not([inert] *)').allTextContents();
+    assert.deepEqual(firstRows,(await fatTable.locator('.reference').allTextContents()).slice(0,3));
+    assert.deepEqual(await fatTable.locator('.reference.match').allTextContents(),[firstRows[0]]);
+    await click(0);
+    await page.locator('#sex').click();
     const table=page.locator('.assessmentTable');
     const visibleRows=()=>table.locator('.reference:not([inert] *)').allTextContents();
     for(const female of [false,true]){

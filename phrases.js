@@ -394,17 +394,25 @@ window.PHRASES = {
       "Underweight. Signals possible low body weight and risks to hormonal and bone health."
     ]
   },
-  "weight_breakdown": {
-    "ru": "Состав веса",
-    "en": "Weight breakdown"
+  "body_analysis": {
+    "ru": "Анализ состава тела",
+    "en": "Body composition analysis"
   },
-  "lean_mass_includes_muscle_bones_water_and_int": {
-    "ru": "Сухая масса включает мышцы, кости, воду и внутренние органы.",
-    "en": "Lean mass includes muscle, bones, water and internal organs."
+  "lean_description": {
+    "ru": "Сухая масса — это всё тело без жира: вода (основной объём), скелетные мышцы, кости с минералами, а также внутренние органы, кожа, сосуды и связки.",
+    "en": "Lean mass is everything in your body apart from fat. It consists mostly of water and includes skeletal muscles, bones and their minerals, internal organs, skin, blood vessels and ligaments."
   },
-  "range_for_age": {
-    "ru": "Диапазон для возраста",
-    "en": "Range for age"
+  "fat_description": {
+    "ru": "Жировая масса — это не просто «лишний вес», а жизненно важный активный орган, который отвечает за обмен веществ, работу гормонов, терморегуляцию и защиту внутренних органов.",
+    "en": "Body fat is more than just “extra weight”. It is an active organ that plays a vital role in metabolism, hormone function, temperature regulation and protecting your internal organs."
+  },
+  "healthy_fat_reminder": {
+    "ru": "Главное — удерживать жировую массу в пределах здоровой нормы!",
+    "en": "The key is to keep body fat within a healthy range!"
+  },
+  "fat_table": {
+    "ru": "Таблица % жира",
+    "en": "Body fat % ranges"
   },
   "men_16": {
     "ru": "Мужчины",
