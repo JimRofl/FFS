@@ -115,26 +115,46 @@ if(calories!==null&&lean!==null&&lean>0){
 }
  const r={age,sex,h,w,waist,hips,wrist,chest,abdomen,neck,goal,factor,bfCirc,inputBF,bf,fat,lean,bmr,tdee,calories,multiplier,protein,fatG,carbG,proteinKcal,fatKcal,carbKcal,fiber,proteinPerLean,fatPerLean,fatAdjusted,water:Math.round(w*30/100)/10};
  r.grant=grantIndex(h,wrist,sex);
+ // Round once for the label, chart and status. Mass calculations above use the raw estimate.
+ r.displayedFat=bf===null?null:Math.round(bf*10)/10;
+ r.fatScale=fatScale(r);
  r.summary=weightSummary(r);
  return r;
 }
-function fatScale(r) {
-  const ageIndex = r.age < 20 || r.age >= 80 ? -1 : r.age < 40 ? 0 : r.age < 60 ? 1 : 2;
-  const bounds = r.sex === 'female' ?
-    [[0,10,14,21,25,33,39,Infinity],[0,10,14,21,25,34,40,Infinity],[0,10,14,21,25,36,42,Infinity]]:
-    [[0,2,6,14,18,20,25,Infinity],[0,2,6,14,18,22,28,Infinity],[0,2,6,14,18,25,30,Infinity]];
-  return {ageIndex, edges: bounds[ageIndex]};
+// The two sets of ranges in the supplied chart overlap. Keep them independent.
+// Each age group gives the start of the healthy, overweight and obesity bands.
+function fatScale({age,sex,displayedFat:percent}) {
+  if (age<20 || age>=80 || percent===null) return null;
+  const female=sex==='female';
+  const thresholds=female ? [[21,33,39],[23,34,40],[24,36,42]] : [[8,20,25],[11,22,28],[13,25,30]];
+  const [low,upper,obesity]=thresholds[age<40?0:age<60?1:2];
+  const [minimum,athletes,fitness,average,aceObesity]=female?[10,14,21,25,32]:[2,6,14,18,25];
+  const band=(key,from,to)=>({key,range:from+'–'+(to-1)+'%'});
+  const rows=[
+    band('fat_minimum',minimum,athletes),
+    band('fat_athletes',athletes,fitness),
+    band('fat_fitness',fitness,average),
+    band('fat_healthy',low,upper),
+    band('fat_average',average,aceObesity),
+    band('fat_overweight',upper,obesity),
+    {key:'fat_obesity',range:(female?aceObesity+'–':'')+obesity+'%+'}
+  ];
+  // The age-specific row takes priority. Below that range use the ACE bands.
+  const active=percent>=obesity?'fat_obesity':percent>=upper?'fat_overweight':
+    percent>=low?'fat_healthy':percent>=fitness?'fat_fitness':
+    percent>=athletes?'fat_athletes':percent>=minimum?'fat_minimum':'fat_below_minimum';
+  if(active==='fat_below_minimum')rows.unshift({key:active,range:null});
+  for(const row of rows)row.selected=row.key===active;
+  const status=percent<low?'below':percent>=upper?'above':'healthy';
+  return {low,high:upper-1,status,rows};
 }
 
-// Use the midpoint of the displayed integer range and the same fractional cutoffs as the table.
 function weightSummary(r) {
-  const {edges} = fatScale(r);
-  if (!edges || !Number.isFinite(r.lean) || !Number.isFinite(r.bf)) return null;
-  const low = edges[4], upper = edges[5], high = upper - 1;
-  const midpoint = (low + high) / 2;
-  const target = r.lean / (1 - midpoint / 100);
-  const status = r.bf < low ? 'below' : r.bf >= upper ? 'above' : 'healthy';
-  return {low, high, midpoint, target, status, delta: Math.abs(r.w - target)};
+  if (!r.fatScale || !Number.isFinite(r.lean)) return null;
+  const {low,high,status}=r.fatScale;
+  const midpoint=(low+high)/2;
+  const target=r.lean/(1-midpoint/100);
+  return {low,high,midpoint,target,status,delta:Math.abs(r.w-target)};
 }
 function assessment(r,t){
  const whtr=r.waist/r.h;

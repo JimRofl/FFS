@@ -203,11 +203,16 @@ async function check(browser, width, height, hasTouch) {
         assert.equal(await page.locator('.hero + .fatTable + .bodyAnalysis').count(),1);
         assert.deepEqual(await page.locator('.surface .switch').allTextContents(),['Таблица % жира','Анализ состава тела']);
         assert.match(await page.locator('.bodyAnalysis .short').innerText(),/Текущий вес\s*109\s*кг/);
-        assert.match(await page.locator('.fatTable .match b').innerText(),/^28% и выше$/);
+        assert.equal(await page.locator('.hero .big').textContent(),'28%');
+        assert.equal(await page.locator('.bodyAnalysis .inside').evaluate(node=>node.firstChild.data),'28%');
+        assert.ok((await page.locator('.fatTable .reference b').allTextContents()).includes('11–21%'));
+        assert.equal(await page.locator('.fatTable .match b').innerText(),'28%+');
+        assert.deepEqual(await page.locator('.fatTable .reference b').allTextContents(),
+          ['2–5%','6–13%','14–17%','11–21%','18–24%','22–27%','28%+']);
         const analysis=page.locator('.bodyAnalysis');
         await analysis.locator('.switch').click();
-        assert.equal(await analysis.locator('.reveal.on p').count(),2);
-        assert.match(await analysis.locator('.reveal strong').innerText(),/Главное — удерживать/);
+        assert.equal(await analysis.locator('.reveal.on p').count(),3);
+        assert.equal(await analysis.locator('.reveal p:last-child > strong').innerText(),'Главное - удерживать свою жировую массу в пределах здоровой нормы!');
         await analysis.locator('.switch').click();
       }
       assert.equal((await page.locator('.hero .leadCaption').allTextContents()).join(''),captions[section]);
@@ -561,7 +566,7 @@ async function check(browser, width, height, hasTouch) {
     assert.ok(motion.zoom&&motion.fixed&&motion.delays[0]===0&&motion.delays[1]>0&&motion.delays[2]>motion.delays[1]);
     await click(0);
     const fatTable=page.locator('.fatTable');
-    for(const [value,index] of [[2,1],[19,4],[28,6]]){
+    for(const [value,index] of [[2,0],[19,3],[28,6]]){
       await page.locator('[data-card="0-1"]').click();
       await page.fill('#bodyfat',String(value));
       await calculate.click();

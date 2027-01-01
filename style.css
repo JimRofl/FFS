@@ -58,7 +58,7 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .pair>*>span{color:var(--muted-ink);display:block;margin-bottom:2px}
 #ft-contour .ft-app .pair b{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere}
 #ft-contour .ft-app .pair:not(.basics) div+div b{color:var(--lime)}
-#ft-contour .ft-app .surface{background:var(--sheet);border-radius:var(--radius);padding:0 20px;display:block;flex:0 0 auto;width:100%;min-width:0}
+#ft-contour .ft-app .surface{--short-gap:19px;background:var(--sheet);border-radius:var(--radius);padding:0 20px;display:block;flex:0 0 auto;width:100%;min-width:0}
 #ft-contour .ft-app .caption{color:var(--dim)}
 #ft-contour .ft-app .arrow{color:var(--dim)}
 #ft-contour .ft-app .bar{display:flex;gap:4px;height:10px;margin:17px 0 14px}
@@ -111,7 +111,7 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .weightCaption{cursor:text}
 #ft-contour .ft-app .lead:not(:has(.pair)) .big{grid-row:2 / 4}
 #ft-contour .ft-app .lead .mesh{height:100%;opacity:calc(.5 * var(--line-tone,1))}
-#ft-contour .ft-app .surface .short{padding-bottom:19px}
+#ft-contour .ft-app .surface .short{padding-bottom:var(--short-gap)}
 #ft-contour .ft-app .surface .switch{padding-top:12px}
 #ft-contour .ft-app .switch{width:100%;display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:44px}
 #ft-contour .ft-app .switch .indicator{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--tint);color:var(--tone);flex-shrink:0}
@@ -142,8 +142,9 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .cal{margin:5px 0 12px}
 #ft-contour .ft-app .currentWeight{border-top:1px solid var(--hair);margin-top:18px;padding-top:14px}
 #ft-contour .ft-app .currentWeight .line{padding-bottom:0}
-#ft-contour .ft-app .bodyAnalysis .info{border:0;padding-top:0}
+#ft-contour .ft-app .bodyAnalysis .info{border:0;padding-top:var(--short-gap)}
 #ft-contour .ft-app .bodyAnalysis .info p:first-child{margin-top:0}
+#ft-contour .ft-app .bodyAnalysis .info p:last-child{margin-top:var(--short-gap)}
 #ft-contour .ft-app .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:11px}
 #ft-contour .ft-app .trio:has(.dot){grid-template-columns:repeat(3,1fr)}
 #ft-contour .ft-app .trio .caption:has(.dot){white-space:nowrap}
@@ -399,7 +400,7 @@ button,select{cursor:pointer}
 }
 @media(max-height:645px) and (max-width:759px){
  #ft-contour .ft-app .cta{min-height:40px}
- #ft-contour .ft-app .surface .short{padding-bottom:12px}
+ #ft-contour .ft-app .surface{--short-gap:12px}
  #ft-contour .ft-app .surface .switch{min-height:42px;padding-top:5px}
  #ft-contour .ft-app form .surface .picker select{min-height:32px}
  #ft-contour .ft-app form .surface .short{padding-bottom:6px}

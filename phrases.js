@@ -407,7 +407,7 @@ window.PHRASES = {
     "en": "Body fat is more than just “extra weight”. It is an active organ that plays a vital role in metabolism, hormone function, temperature regulation and protecting your internal organs."
   },
   "healthy_fat_reminder": {
-    "ru": "Главное — удерживать жировую массу в пределах здоровой нормы!",
+    "ru": "Главное - удерживать свою жировую массу в пределах здоровой нормы!",
     "en": "The key is to keep body fat within a healthy range!"
   },
   "fat_table": {
@@ -462,33 +462,45 @@ window.PHRASES = {
     "ru": "Смотреть итог",
     "en": "View summary"
   },
-  "obesity": {
-    "ru": "Ожирение",
-    "en": "Obesity"
-  },
-  "excess_body_fat": {
-    "ru": "Избыточное содержание жира",
-    "en": "Excess body fat"
-  },
   "healthy_range": {
     "ru": "Здоровая норма",
     "en": "Healthy range"
   },
-  "fitness": {
-    "ru": "Фитнес",
-    "en": "Fitness"
+  "fat_minimum": {
+    "ru": "Минимум (ACE)",
+    "en": "Minimum (ACE)"
   },
-  "athletic_build": {
-    "ru": "Атлетическое телосложение",
-    "en": "Athletic build"
+  "fat_athletes": {
+    "ru": "Атлеты (ACE)",
+    "en": "Athletes (ACE)"
   },
-  "minimum_body_fat": {
-    "ru": "Минимальное содержание жира",
-    "en": "Minimum body fat"
+  "fat_fitness": {
+    "ru": "Фитнес (ACE)",
+    "en": "Fitness (ACE)"
   },
-  "unsafely_low_body_fat": {
-    "ru": "Небезопасно низкое содержание жира",
-    "en": "Unsafely low body fat"
+  "fat_healthy": {
+    "ru": "Здоровая норма (ВОЗ)",
+    "en": "Healthy range (WHO)"
+  },
+  "fat_average": {
+    "ru": "Средний уровень (ACE)",
+    "en": "Average (ACE)"
+  },
+  "fat_overweight": {
+    "ru": "Избыточный вес (ВОЗ)",
+    "en": "Overweight (WHO)"
+  },
+  "fat_obesity": {
+    "ru": "Ожирение (ACE / ВОЗ)",
+    "en": "Obesity (ACE / WHO)"
+  },
+  "fat_below_minimum": {
+    "ru": "Ниже минимума",
+    "en": "Below minimum"
+  },
+  "fat_below_range": {
+    "ru": "Менее 10%",
+    "en": "Below 10%"
   },
   "0_63_and_above": {
     "ru": "0,63 и выше",

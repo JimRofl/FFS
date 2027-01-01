@@ -199,7 +199,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.36</div></section>';
+     '<div class="version">FitFatTest · FFS 1.37</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -229,7 +229,7 @@ function render(){
   const noFat=t('the_tape_estimate_needs_suitable_measurements');
   const noDiet=noFat;
   const out=t('the_fat_chart_and_target_weight_are_available');
-  const pct=r.bf==null?'—':round(r.bf)+'%';
+  const pct=r.displayedFat===null?'—':f(r.displayedFat)+'%';
   const num=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');
   const grams=n=>n+' '+g;
   const range=z?z.low+'–'+z.high+'%':'—';
@@ -290,22 +290,16 @@ function render(){
  }else if(s.tab===3){
   if(r.bf===null)main=emptyHero(noFat)+next(0,names[0]);
   else{
-   // Match the visible percentage, including when rounding crosses a chart boundary.
-   const displayedFat=Number(r.bf.toFixed(1));
-   main=hero(t('fat_caption'),f(displayedFat),'%',[lean,mass(r.lean),fat,mass(r.fat)]);
-   if(z){
-    const {edges}=fatScale(r);
-    const categories=['unsafely_low_body_fat','minimum_body_fat','athletic_build','fitness','healthy_range','excess_body_fat','obesity'];
-    const rows=categories.map((key,i)=>({
-      label:t(key),
-      range:Number.isFinite(edges[i+1])?edges[i]+'–'+round(edges[i+1]-.1)+'%':edges[i]+'% '+t('grant_and_above'),
-      selected:displayedFat>=edges[i]&&displayedFat<edges[i+1]
+   main=hero(t('fat_caption'),f(r.displayedFat),'%',[lean,mass(r.lean),fat,mass(r.fat)]);
+   if(r.fatScale){
+    const rows=r.fatScale.rows.map(({key,range,selected})=>({
+      label:t(key),range:range??t('fat_below_range'),selected
     }));
     main+=rangeTable('fatTable',t('fat_table'),rows);
    }else main+=empty(t('fat_table'),out);
    main+=card(t('body_analysis'),
      split+'<div class="currentWeight">'+line(wt,mass(r.w))+'</div>',
-     p(t('lean_description'))+p(t('fat_description')+' <strong>'+t('healthy_fat_reminder')+'</strong>'),
+     p(t('lean_description'))+p(t('fat_description'))+p('<strong>'+t('healthy_fat_reminder')+'</strong>'),
      'bodyAnalysis');
   }
  }else if(s.tab===4){
