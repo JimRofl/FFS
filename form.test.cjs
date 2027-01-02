@@ -205,10 +205,11 @@ async function check(browser, width, height, hasTouch) {
         assert.match(await page.locator('.bodyAnalysis .short').innerText(),/Текущий вес\s*109\s*кг/);
         assert.equal(await page.locator('.hero .big').textContent(),'28%');
         assert.equal(await page.locator('.bodyAnalysis .inside').evaluate(node=>node.firstChild.data),'28%');
-        assert.ok((await page.locator('.fatTable .reference b').allTextContents()).includes('11–21%'));
+        assert.deepEqual(await page.locator('.fatTable .reference .line span').allTextContents(),
+          ['Минимум','Атлеты','Фитнес','Норма','Избыточный вес','Ожирение']);
         assert.equal(await page.locator('.fatTable .match b').innerText(),'28%+');
         assert.deepEqual(await page.locator('.fatTable .reference b').allTextContents(),
-          ['2–5%','6–13%','14–17%','11–21%','18–24%','22–27%','28%+']);
+          ['2–5%','6–13%','14–17%','18–21%','22–27%','28%+']);
         const analysis=page.locator('.bodyAnalysis');
         await analysis.locator('.switch').click();
         assert.equal(await analysis.locator('.reveal.on p').count(),3);
@@ -566,20 +567,26 @@ async function check(browser, width, height, hasTouch) {
     assert.ok(motion.zoom&&motion.fixed&&motion.delays[0]===0&&motion.delays[1]>0&&motion.delays[2]>motion.delays[1]);
     await click(0);
     const fatTable=page.locator('.fatTable');
-    for(const [value,index] of [[2,0],[19,3],[28,6]]){
+    for(const [value,index] of [[2,0],[19,3],[28,5]]){
       await page.locator('[data-card="0-1"]').click();
       await page.fill('#bodyfat',String(value));
       await calculate.click();
       await click(3);
-      const compact=await fatTable.locator('.reference:not([inert] *)').allTextContents();
+      const visible=()=>fatTable.locator('.reference:not([inert] *) .line').allTextContents();
+      const descriptions=fatTable.locator('.reference small:not([inert] *)');
+      const compact=await visible();
+      assert.equal(await descriptions.count(),0);
       await fatTable.locator('.switch').click();
-      const full=await fatTable.locator('.reference:not([inert] *)').allTextContents();
-      assert.equal(full.length,7);
-      const start=Math.max(0,Math.min(index-1,4));
+      const full=await visible();
+      assert.equal(full.length,6);
+      assert.equal(await descriptions.count(),6);
+      assert.equal(await fatTable.locator('.reference:has(.line + small, .line + .reveal small)').count(),6);
+      const start=Math.max(0,Math.min(index-1,3));
       assert.deepEqual(compact,full.slice(start,start+3));
-      assert.deepEqual(await fatTable.locator('.reference.match').allTextContents(),[full[index]]);
+      assert.deepEqual(await fatTable.locator('.reference.match .line').allTextContents(),[full[index]]);
       await fatTable.locator('.switch').click();
-      assert.deepEqual(await fatTable.locator('.reference:not([inert] *)').allTextContents(),compact);
+      assert.deepEqual(await visible(),compact);
+      assert.equal(await descriptions.count(),0);
       await click(0);
     }
     await page.locator('#sex').click();
@@ -589,7 +596,8 @@ async function check(browser, width, height, hasTouch) {
     await click(3);
     const firstRows=await fatTable.locator('.reference:not([inert] *)').allTextContents();
     assert.deepEqual(firstRows,(await fatTable.locator('.reference').allTextContents()).slice(0,3));
-    assert.deepEqual(await fatTable.locator('.reference.match').allTextContents(),[firstRows[0]]);
+    assert.equal(await fatTable.locator('.reference.match').count(),0);
+    assert.match(await fatTable.locator('.belowMinimum').innerText(),/Below minimum/);
     await click(0);
     await page.locator('#sex').click();
     const table=page.locator('.assessmentTable');

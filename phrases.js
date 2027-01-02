@@ -467,40 +467,56 @@ window.PHRASES = {
     "en": "Healthy range"
   },
   "fat_minimum": {
-    "ru": "Минимум (ACE)",
-    "en": "Minimum (ACE)"
+    "ru": "Минимум",
+    "en": "Minimum"
+  },
+  "fat_minimum_description": {
+    "ru": "Физиологический предел для защиты внутренних органов и работы нервной системы. Снижение ниже этой границы опасно для жизни.",
+    "en": "The physiological minimum needed to protect internal organs and keep the nervous system functioning. Falling below this level is life-threatening."
   },
   "fat_athletes": {
-    "ru": "Атлеты (ACE)",
-    "en": "Athletes (ACE)"
+    "ru": "Атлеты",
+    "en": "Athletes"
+  },
+  "fat_athletes_description": {
+    "ru": "Соревновательная форма с четким рельефом мышц. Требует высоких физических нагрузок и строгой диеты.",
+    "en": "Competition-level conditioning with clearly defined muscles. It requires intense training and a strict diet."
   },
   "fat_fitness": {
-    "ru": "Фитнес (ACE)",
-    "en": "Fitness (ACE)"
+    "ru": "Фитнес",
+    "en": "Fitness"
+  },
+  "fat_fitness_description": {
+    "ru": "Подтянутое спортивное телосложение. Оптимальный баланс эстетики, уровня энергии и комфортного питания.",
+    "en": "A fit, athletic physique. An optimal balance between appearance, energy levels and an eating pattern that feels comfortable."
   },
   "fat_healthy": {
-    "ru": "Здоровая норма (ВОЗ)",
-    "en": "Healthy range (WHO)"
+    "ru": "Норма",
+    "en": "Normal range"
   },
-  "fat_average": {
-    "ru": "Средний уровень (ACE)",
-    "en": "Average (ACE)"
+  "fat_healthy_description": {
+    "ru": "Клинически здоровый диапазон с учетом возраста. Поддерживает стабильный гормональный фон, давление, обмен веществ и низкий риск заболеваний без жестких ограничений.",
+    "en": "A clinically healthy range for your age. It supports stable hormone levels, blood pressure and metabolism, with a low risk of disease and no need for strict restrictions."
   },
   "fat_overweight": {
-    "ru": "Избыточный вес (ВОЗ)",
-    "en": "Overweight (WHO)"
+    "ru": "Избыточный вес",
+    "en": "Overweight"
+  },
+  "fat_overweight_description": {
+    "ru": "Превышение возрастной нормы за счет накопления лишнего жира. Создает дополнительную нагрузку на суставы и спину, снижает общую выносливость.",
+    "en": "Excess fat raises body fat above the normal range for your age. It puts extra strain on the joints and back and reduces overall endurance."
   },
   "fat_obesity": {
-    "ru": "Ожирение (ACE / ВОЗ)",
-    "en": "Obesity (ACE / WHO)"
+    "ru": "Ожирение",
+    "en": "Obesity"
+  },
+  "fat_obesity_description": {
+    "ru": "Значительный избыток жировой ткани. Увеличивает нагрузку на сосуды, суставы и гормональный фон, повышает метаболические риски и может ограничивать подвижность.",
+    "en": "A substantial excess of body fat. It puts added strain on blood vessels, joints and the hormonal system, increases metabolic risks and can limit mobility."
   },
   "fat_below_minimum": {
-    "ru": "Ниже минимума",
-    "en": "Below minimum"
-  },
-  "fat_below_range": {
-    "ru": "Менее 10%",
-    "en": "Below 10%"
+    "ru": "Ниже минимума для этой таблицы",
+    "en": "Below minimum for this chart"
   },
   "0_63_and_above": {
     "ru": "0,63 и выше",

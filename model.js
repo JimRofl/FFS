@@ -121,32 +121,25 @@ if(calories!==null&&lean!==null&&lean>0){
  r.summary=weightSummary(r);
  return r;
 }
-// The two sets of ranges in the supplied chart overlap. Keep them independent.
-// Each age group gives the start of the healthy, overweight and obesity bands.
+// Lower bounds in the six-column FFS chart. Use the same cutoffs for the summary.
 function fatScale({age,sex,displayedFat:percent}) {
   if (age<20 || age>=80 || percent===null) return null;
-  const female=sex==='female';
-  const thresholds=female ? [[21,33,39],[23,34,40],[24,36,42]] : [[8,20,25],[11,22,28],[13,25,30]];
-  const [low,upper,obesity]=thresholds[age<40?0:age<60?1:2];
-  const [minimum,athletes,fitness,average,aceObesity]=female?[10,14,21,25,32]:[2,6,14,18,25];
-  const band=(key,from,to)=>({key,range:from+'–'+(to-1)+'%'});
-  const rows=[
-    band('fat_minimum',minimum,athletes),
-    band('fat_athletes',athletes,fitness),
-    band('fat_fitness',fitness,average),
-    band('fat_healthy',low,upper),
-    band('fat_average',average,aceObesity),
-    band('fat_overweight',upper,obesity),
-    {key:'fat_obesity',range:(female?aceObesity+'–':'')+obesity+'%+'}
-  ];
-  // The age-specific row takes priority. Below that range use the ACE bands.
-  const active=percent>=obesity?'fat_obesity':percent>=upper?'fat_overweight':
-    percent>=low?'fat_healthy':percent>=fitness?'fat_fitness':
-    percent>=athletes?'fat_athletes':percent>=minimum?'fat_minimum':'fat_below_minimum';
-  if(active==='fat_below_minimum')rows.unshift({key:active,range:null});
-  for(const row of rows)row.selected=row.key===active;
+  const group=age<40?0:age<60?1:2;
+  const starts=sex==='female'
+    ? [10,14,21,25,[33,34,36][group],[39,40,42][group]]
+    : [2,6,14,18,[20,22,25][group],[25,28,30][group]];
+  const keys=['fat_minimum','fat_athletes','fat_fitness','fat_healthy','fat_overweight','fat_obesity'];
+  const rows=keys.map((key,i)=>{
+    const from=starts[i], next=starts[i+1]??Infinity;
+    return {
+      key,
+      range:next===Infinity?from+'%+':from+'–'+(next-1)+'%',
+      selected:percent>=from&&percent<next
+    };
+  });
+  const low=starts[3], upper=starts[4];
   const status=percent<low?'below':percent>=upper?'above':'healthy';
-  return {low,high:upper-1,status,rows};
+  return {low,high:upper-1,status,rows,belowMinimum:percent<starts[0]};
 }
 
 function weightSummary(r) {

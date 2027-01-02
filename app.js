@@ -137,18 +137,25 @@ function render(){
    const {toggle,panel}=disclosure(label);
    return '<section class="surface'+(cls?' '+cls:'')+'"><div class="short">'+toggle+brief+'</div>'+panel('<div class="info">'+body+'</div>')+'</section>';
  }
- function rangeTable(cls,title,rows){
+ function rangeTable(cls,title,rows,notice=''){
    const current=rows.findIndex(row=>row.selected);
    const compactSize=3;
    // Center the selected row unless the window reaches either end of the scale.
    const start=Math.max(0,Math.min(current-1,rows.length-compactSize));
-   const {toggle,panel}=disclosure(title,rows.length-compactSize);
+   const inWindow=i=>i>=start&&i<start+compactSize;
+   // Outside the window the whole row folds away. Inside it only the description folds.
+   const panels=rows.filter((row,i)=>!inWindow(i)||row.description).length;
+   const {toggle,panel}=disclosure(title,panels);
    let panelIndex=0;
-   const table=rows.map(({label,range,selected},i)=>{
-     const row=ref(label,range,selected);
-     return i>=start&&i<start+compactSize?row:panel(row,panelIndex++);
+   const table=rows.map(({label,range,selected,description},i)=>{
+     const brief=inWindow(i);
+     let detail=description?'<small>'+description+'</small>':'';
+     if(brief&&detail)detail=panel(detail,panelIndex++);
+     const row='<div class="reference'+(selected?' match':'')+'" aria-current="'+selected+'">'+
+       line(label,range)+detail+'</div>';
+     return brief?row:panel(row,panelIndex++);
    }).join('');
-   return '<section class="surface rangeTable '+cls+'">'+toggle+'<div class="info">'+table+'</div></section>';
+   return '<section class="surface rangeTable '+cls+'">'+toggle+'<div class="info">'+notice+table+'</div></section>';
  }
  const field=(id,label,unit='')=>{
    const raw=draft[id]??'';
@@ -171,7 +178,6 @@ function render(){
       '<span class="suffix">'+unit+'</span></b></label>';
  };
  const grid=body=>'<div class="trio measures">'+body+'</div>';
- const ref=(x,y,selected,desc='')=>'<div class="reference'+(selected?' match':'')+'">'+line(x,y)+(desc?'<small>'+desc+'</small>':'')+'</div>';
  const empty=(name,txt)=>'<section class="surface empty">'+h(name)+p(txt)+'</section>';
  const heading=(caption,value,unit,below='')=>'<section class="hero"><div class="lead">'+contour+
    '<div class="row entryTitle"><span class="leadCaption">'+caption+'</span></div>'+
@@ -199,7 +205,7 @@ function render(){
      h(t('units'))+choice('units',t('systems'))+
      h(t('appearance'))+choice('mode',t('auto_light'),[1,0,2])+
      h(t('button_sounds'))+choice('sound',t('off_on'),[1,0])+
-     '<div class="version">FitFatTest · FFS 1.37</div></section>';
+     '<div class="version">FitFatTest · FFS 1.38</div></section>';
  }else if(s.tab===0){
    const male=draft.sex==='male';
    const sexControl='<button type="button" id="sex" class="sexToggle" aria-pressed="'+male+'" data-act="sex">'+
@@ -293,9 +299,10 @@ function render(){
    main=hero(t('fat_caption'),f(r.displayedFat),'%',[lean,mass(r.lean),fat,mass(r.fat)]);
    if(r.fatScale){
     const rows=r.fatScale.rows.map(({key,range,selected})=>({
-      label:t(key),range:range??t('fat_below_range'),selected
+      label:t(key),range,selected,description:t(key+'_description')
     }));
-    main+=rangeTable('fatTable',t('fat_table'),rows);
+    const notice=r.fatScale.belowMinimum?'<p class="belowMinimum">'+t('fat_below_minimum')+'</p>':'';
+    main+=rangeTable('fatTable',t('fat_table'),rows,notice);
    }else main+=empty(t('fat_table'),out);
    main+=card(t('body_analysis'),
      split+'<div class="currentWeight">'+line(wt,mass(r.w))+'</div>',

@@ -187,6 +187,8 @@ button,select{cursor:pointer}
 #ft-contour .ft-app .frameDetails .reference+.reference{transition:margin-top .29s cubic-bezier(.2,.65,.23,1)}
 #ft-contour .ft-app .frameDetails .switch[aria-expanded=true]+.info .reference+.reference{margin-top:24px}
 #ft-contour .ft-app .frameDetails .reference .reveal small{padding-top:9px}
+#ft-contour .ft-app .fatTable .reference small{padding:6px 0 10px}
+#ft-contour .ft-app .fatTable .belowMinimum{margin:0 9px 8px;color:var(--ink)}
 #ft-contour .ft-app .rangeTable .reference .line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline}
 #ft-contour .ft-app :is(.assessmentTable,.fatTable) .reference .line>span{overflow-wrap:normal;hyphens:auto}
 #ft-contour .ft-app .rangeTable .reference .line b{max-width:none;white-space:nowrap}
